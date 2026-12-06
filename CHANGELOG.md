@@ -4,6 +4,8 @@
 
 - Settings > Application has a Rounded corners option. Turned off, the progress bars, badges,
   cards, search box and the boxes of the Profile page have square corners (#15).
+- On Windows, the first episode after Discord starts shows on Discord. Akyuu sent it before
+  Discord answered the connection, and Discord dropped it until the player was reopened (#14).
 
 ## 0.6.1
 
