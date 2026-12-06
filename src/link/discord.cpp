@@ -20,6 +20,7 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStandardPaths>
@@ -87,10 +88,43 @@ bool Discord::connectToDiscord() {
       send(Opcode::Handshake,
            {{u"v"_s, 1},
             {u"client_id"_s, QString::fromStdString(akyuu::settings.discordApplicationId())}});
-      qDebug() << "Connected to Discord:" << path;
-      return true;
+      // Discord drops commands that arrive before it answers the handshake, so the first
+      // activity after connecting never showed up. Wait for its READY event first.
+      if (waitForReady()) {
+        qDebug() << "Connected to Discord:" << path;
+        return true;
+      }
+      qDebug() << "Discord did not answer the handshake:" << path;
     }
     socket_.abort();
+  }
+
+  return false;
+}
+
+bool Discord::waitForReady() {
+  constexpr qint64 kTimeout = 5000;
+  QElapsedTimer timer;
+  timer.start();
+
+  const auto waitFor = [&](const qint64 bytes) {
+    while (socket_.bytesAvailable() < bytes) {
+      const auto remaining = kTimeout - timer.elapsed();
+      if (remaining <= 0 || !socket_.waitForReadyRead(static_cast<int>(remaining))) return false;
+    }
+    return true;
+  };
+
+  while (waitFor(8)) {
+    const auto header = socket_.read(8);
+    const auto opcode = qFromLittleEndian<quint32>(header.constData());
+    const auto length = qFromLittleEndian<quint32>(header.constData() + 4);
+    if (!waitFor(length)) return false;
+
+    const auto message = QJsonDocument::fromJson(socket_.read(length)).object();
+    // Anything but a frame is Discord closing the connection with an error
+    if (opcode != Opcode::Frame) return false;
+    if (message[u"evt"_s].toString() == u"READY"_s) return true;
   }
 
   return false;

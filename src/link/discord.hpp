@@ -42,6 +42,7 @@ public:
 
 private:
   bool connectToDiscord();
+  bool waitForReady();
   void send(const int opcode, const QJsonObject& payload);
 
   QLocalSocket socket_{this};
