@@ -1,6 +1,7 @@
 /**
  * Akyuu
  * Copyright (C) 2010-2026, Eren Okka
+ * Copyright (C) 2026, cenky <cenkkgl@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,6 +21,7 @@
 
 #include <QFileInfo>
 #include <anitomy.hpp>
+#include <string>
 #include <string_view>
 
 namespace track {
@@ -30,6 +32,9 @@ namespace track::recognition {
 
 Episode parse(std::string_view input, const anitomy::Options options = {});
 Episode parseFileInfo(const QFileInfo& info, const anitomy::Options options = {});
+
+// The title that is looked up for an episode, with the season and the type of sequels appended
+std::string lookupTitle(const Episode& episode);
 
 int identify(Episode& episode);
 

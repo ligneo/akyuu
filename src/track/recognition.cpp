@@ -82,20 +82,10 @@ int identifyByTitle(Episode& episode, const std::string& normalizedTitle) {
   return anime::kUnknownId;
 }
 
-// Sequels are separate entries with titles of their own (e.g. "Sousou no Frieren 2nd Season"),
-// while file names only have the season number. Appending the season to the title is enough to
-// tell them apart, because normalization reduces both forms to the same number.
+// Falling back to the bare title would match the first season instead, which is worse than not
+// recognizing the episode at all, because the list would be updated for the wrong entry.
 std::vector<std::string> titleCandidates(const Episode& episode) {
-  const auto title = episode.element(anitomy::ElementKind::Title);
-  const auto season = toInt(episode.element(anitomy::ElementKind::Season));
-
-  // Falling back to the bare title would match the first season instead, which is worse than not
-  // recognizing the episode at all, because the list would be updated for the wrong entry.
-  if (season > 1) {
-    return {normalize(std::format("{} Season {}", title, season))};
-  }
-
-  return {normalize(title)};
+  return {normalize(lookupTitle(episode))};
 }
 
 // A fractional episode number (e.g. `7.5`) almost always belongs to a recap or special that is
@@ -113,6 +103,33 @@ void moveFractionalNumberToTitle(Episode& episode) {
 }
 
 }  // namespace
+
+// Sequels are separate entries with titles of their own (e.g. "Sousou no Frieren 2nd Season"),
+// while file names only have the season number. Appending the season to the title is enough to
+// tell them apart, because normalization reduces both forms to the same number. Like v1, the part
+// and the type are appended as well, so that "Season 2 Special" finds the special of the second
+// season ("2nd Season Special") instead of the season itself.
+std::string lookupTitle(const Episode& episode) {
+  auto title = episode.element(anitomy::ElementKind::Title);
+  if (title.empty()) return title;
+
+  const auto season = toInt(episode.element(anitomy::ElementKind::Season));
+  if (season <= 1) return title;
+
+  title = std::format("{} Season {}", title, season);
+
+  const auto episodeTitle = episode.element(anitomy::ElementKind::EpisodeTitle);
+  if (episodeTitle.starts_with("Part ") || episodeTitle.starts_with("Cour ")) {
+    title = std::format("{} {}", title, episodeTitle);
+  }
+
+  const auto type = episode.element(anitomy::ElementKind::Type);
+  if (!type.empty() && !title.ends_with(type)) {
+    title = std::format("{} {}", title, type);
+  }
+
+  return title;
+}
 
 Episode parse(std::string_view input, const anitomy::Options options) {
   Episode episode;

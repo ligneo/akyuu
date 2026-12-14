@@ -176,11 +176,19 @@ void Detection::poll() {
   // Results that cannot be an episode (e.g. a browser tab that is not on a streaming site) are
   // passed over rather than hiding the ones behind them.
   for (auto& [result, media] : orderCandidates(results, currentPlayerId_, currentMedia_)) {
-    auto episode = resolveEpisode(extractMediaFields(media),
-                                  result->player.type == anisthesia::PlayerType::WebBrowser);
+    const auto fields = extractMediaFields(media);
+    auto episode =
+        resolveEpisode(fields, result->player.type == anisthesia::PlayerType::WebBrowser);
     if (!episode) continue;
 
-    const auto animeId = track::recognition::identify(*episode);
+    // An anime picked by hand holds for as long as the same media plays. It is saved as a title of
+    // the anime as well, but identifying it again could still end up elsewhere, and the choice
+    // would then be undone at the next poll.
+    const auto mediaKey = fields.file.empty() ? fields.title : fields.file;
+    if (manualMatch_ && manualMatch_->mediaKey != mediaKey) manualMatch_.reset();
+
+    const auto animeId =
+        manualMatch_ ? manualMatch_->animeId : track::recognition::identify(*episode);
     episode->setAnimeId(animeId);
 
     if (result->player.type == anisthesia::PlayerType::WebBrowser &&
@@ -227,13 +235,20 @@ bool Detection::isMediaIdentified() const {
 }
 
 void Detection::setCurrentEpisodeAnimeId(int animeId) {
-  if (!currentEpisode_) return;
+  if (!currentEpisode_ || !currentMedia_) return;
+
+  const auto fields = extractMediaFields(*currentMedia_);
+  manualMatch_ = ManualMatch{
+      .mediaKey = fields.file.empty() ? fields.title : fields.file,
+      .animeId = animeId,
+  };
 
   currentEpisode_->setAnimeId(animeId);
   emit currentEpisodeChanged(currentEpisode_);
 }
 
 void Detection::reset() {
+  manualMatch_.reset();
   currentPlayer_.reset();
   currentMedia_.reset();
   currentPlayerId_ = {};

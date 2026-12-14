@@ -6,6 +6,11 @@
   cards, search box and the boxes of the Profile page have square corners (#15).
 - On Windows, the first episode after Discord starts shows on Discord. Akyuu sent it before
   Discord answered the connection, and Discord dropped it until the player was reopened (#14).
+- Set as now playing holds while the same file plays. It went back to not recognized a few
+  seconds later for a file of a later season, such as `Season 2 Special`, and the title it saved
+  for the anime did not match the file the next time (#17).
+- Specials and OVAs of a later season are recognized as in v1: `Season 2 Special` finds the 2nd
+  season special. `Season 2 OVA 01` is no longer taken for the first episode of the 2nd season.
 
 ## 0.6.1
 

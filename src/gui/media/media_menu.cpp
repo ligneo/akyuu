@@ -55,6 +55,7 @@
 #include "track/library.hpp"
 #include "track/media.hpp"
 #include "track/play.hpp"
+#include "track/recognition.hpp"
 #include "track/scanner.hpp"
 
 namespace gui {
@@ -201,7 +202,8 @@ void MediaMenu::matchNowPlaying() const {
   const auto& item = m_items.front();
 
   if (const auto episode = track::media::detection()->getCurrentEpisode()) {
-    const auto title = episode->element(anitomy::ElementKind::Title);
+    // The title that recognition looks up, so that the episode is found again next time
+    const auto title = track::recognition::lookupTitle(*episode);
     if (!title.empty()) {
       const auto* settings = anime::db.settings(item.id);
       auto updated = settings ? *settings : anime::Settings{.id = item.id};

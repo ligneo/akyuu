@@ -63,6 +63,12 @@ private:
   void poll();
   void reset();
 
+  struct ManualMatch {
+    std::string mediaKey;  // the file, or the title when there is no file
+    int animeId;
+  };
+
+  std::optional<ManualMatch> manualMatch_;
   std::optional<Episode> currentEpisode_;
   std::optional<media_t> currentMedia_;
   std::optional<player_t> currentPlayer_;
