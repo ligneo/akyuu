@@ -123,8 +123,16 @@ std::string lookupTitle(const Episode& episode) {
     title = std::format("{} {}", title, episodeTitle);
   }
 
+  // Only the types that are entries of their own. "TV" is often a tag in the file name of an
+  // ordinary episode, and the season would no longer be found with it.
+  static const std::vector<std::string> entryTypes{
+      "Gekijouban", "Movie", "OAD", "OAV", "ONA", "OVA", "SP", "Special", "Specials",
+  };
   const auto type = episode.element(anitomy::ElementKind::Type);
-  if (!type.empty() && !title.ends_with(type)) {
+  const bool isEntryType = std::ranges::any_of(entryTypes, [&type](const std::string& entryType) {
+    return compareStrings(type, entryType, Qt::CaseInsensitive) == 0;
+  });
+  if (isEntryType && !title.ends_with(type)) {
     title = std::format("{} {}", title, type);
   }
 
