@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The progress bar of a series whose episode count is not known yet shows the aired episodes and
+  the ones in library folders too, by RadCraftplay (#16). They are drawn to the same scale as the
+  watched part, and a long series such as One Piece shows how far behind you are, as in v1.
+- An airing series with a known episode count is no longer drawn as fully aired after its 13th
+  week, and one that has not started yet is no longer drawn with an aired episode, as in Taiga v1
+  and v2.
 - Settings > Application has a Rounded corners option. Turned off, the progress bars, badges,
   cards, search box and the boxes of the Profile page have square corners (#15).
 - On Windows, the first episode after Discord starts shows on Discord. Akyuu sent it before

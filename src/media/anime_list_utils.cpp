@@ -31,12 +31,18 @@
 
 namespace anime::list {
 
-float getProgressRatio(const Details* item, const Entry* entry) {
+int lastEpisodeNumber(const Details& item, const Entry* entry, const int lastAvailable) {
+  if (isFinishedAiring(item)) return item.episode_count;
+
+  return lastEpisodeNumber(entry ? entry->watched_episodes : 0, lastAvailable,
+                           item.last_aired_episode, estimateLastAiredEpisodeNumber(item));
+}
+
+float getProgressRatio(const Details* item, const Entry* entry, const int lastAvailable) {
   if (!item) return 0.0f;
   const auto watched = (entry ? entry->watched_episodes : 0);
-  if (item->episode_count > 0) return progressRatio(watched, item->episode_count, watched);
-  const auto lastAired = std::max(watched, estimateLastAiredEpisodeNumber(*item));
-  return progressRatio(watched, estimateEpisodeCount(*item, lastAired), lastAired);
+  const auto last = lastEpisodeNumber(*item, entry, lastAvailable);
+  return progressRatio(watched, estimateEpisodeCount(*item, last), last);
 }
 
 bool isInList(const Entry* entry) {

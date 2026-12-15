@@ -113,12 +113,7 @@ QString progressTooltip(const Anime& item, const ListEntry* entry) {
   const int watched = entry ? entry->watched_episodes : 0;
   const int lastAvailable = library->lastAvailableEpisode(item.id);
 
-  // v1's `GetLastEpisodeNumber`: the best guess at how many episodes there are by now
-  int lastEpisode = item.episode_count;
-  if (!anime::isFinishedAiring(item)) {
-    lastEpisode = std::max({watched, lastAvailable, item.last_aired_episode,
-                            anime::estimateLastAiredEpisodeNumber(item)});
-  }
+  const int lastEpisode = anime::list::lastEpisodeNumber(item, entry, lastAvailable);
   const int count = std::max(lastEpisode, lastAvailable);
 
   QStringList lines;

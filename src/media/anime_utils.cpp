@@ -1,6 +1,7 @@
 /**
  * Akyuu
  * Copyright (C) 2010-2026, Eren Okka
+ * Copyright (C) 2026, cenky <cenkkgl@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -134,16 +135,8 @@ int estimateLastAiredEpisodeNumber(const Details& item) {
   // To compensate for the fact that we don't know the airing hour,
   // we subtract one more day.
   const auto days = dateInJapan() - item.date_started - std::chrono::days{1};
-  const auto weeks = std::chrono::duration_cast<std::chrono::weeks>(days);
-  if (weeks.count() < 0) return 0;
-
-  if (!item.episode_count || weeks.count() < item.episode_count) {
-    if (weeks.count() < 13) {  // Not reliable for longer series
-      return weeks.count() + 1;
-    }
-  }
-
-  return item.episode_count;
+  const int count = item.episode_count < kMaxEpisodeCount ? item.episode_count : 0;
+  return lastAiredFromDays(static_cast<int>(days.count()), count);
 }
 
 ////////////////////////////////////////////////////////////////////////////////

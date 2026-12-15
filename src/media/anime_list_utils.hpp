@@ -29,7 +29,17 @@ namespace anime::list {
 
 struct Entry;
 
-float getProgressRatio(const Details* item, const Entry* entry);
+// v1's `GetLastEpisodeNumber`: the best guess at how many episodes there are by now, from what is
+// watched, what is in the library folders, what the service says has aired, and the estimate.
+// `lastAvailable` is the last episode in the library folders.
+int lastEpisodeNumber(const Details& item, const Entry* entry, const int lastAvailable);
+
+constexpr int lastEpisodeNumber(const int watched, const int lastAvailable, const int lastAired,
+                                const int estimate) {
+  return std::max({watched, lastAvailable, lastAired, estimate});
+}
+
+float getProgressRatio(const Details* item, const Entry* entry, const int lastAvailable);
 
 // `total` is the episode count, known or estimated, and 0 for a long series without an end in
 // sight. Such a series is drawn up to 80%, as in v1, so the bar never looks finished.

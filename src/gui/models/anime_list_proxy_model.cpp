@@ -371,11 +371,18 @@ bool AnimeListProxyModel::lessThanByColumn(int column, const QModelIndex& lhs,
       return lhs_anime->type < rhs_anime->type;
 
     case AnimeListModel::COLUMN_PROGRESS: {
-      const auto lhs_ratio = anime::list::getProgressRatio(lhs_anime, lhs_entry);
-      const auto rhs_ratio = anime::list::getProgressRatio(rhs_anime, rhs_entry);
+      // By the same numbers the progress bar is drawn with
+      const auto lhs_available = track::library()->lastAvailableEpisode(lhs_anime->id);
+      const auto rhs_available = track::library()->lastAvailableEpisode(rhs_anime->id);
+      const auto lhs_ratio = anime::list::getProgressRatio(lhs_anime, lhs_entry, lhs_available);
+      const auto rhs_ratio = anime::list::getProgressRatio(rhs_anime, rhs_entry, rhs_available);
       if (lhs_ratio != rhs_ratio) return lhs_ratio < rhs_ratio;
-      return anime::estimateEpisodeCount(*lhs_anime, 0) <
-             anime::estimateEpisodeCount(*rhs_anime, 0);
+      const auto episodeCount = [](const Anime& item, const ListEntry* entry, const int available) {
+        return anime::estimateEpisodeCount(item,
+                                           anime::list::lastEpisodeNumber(item, entry, available));
+      };
+      return episodeCount(*lhs_anime, lhs_entry, lhs_available) <
+             episodeCount(*rhs_anime, rhs_entry, rhs_available);
     }
 
     case AnimeListModel::COLUMN_REWATCHES:

@@ -82,41 +82,44 @@ void paintProgressBar(QPainter* painter, const QStyleOption& option, const Anime
   painter->setClipPath(track, Qt::IntersectClip);
   painter->fillRect(barRect, theme.isDark() ? QColor{255, 255, 255, 20} : QColor{0, 0, 0, 20});
 
+  // The watched part and the bands are drawn against the same count: known, estimated from the
+  // last episode there is by now, or for a long series without an end in sight, the last episode
+  // at 80% of the bar as in v1
+  const int lastAvailable = track::library()->lastAvailableEpisode(anime->id);
+  const int last = anime::list::lastEpisodeNumber(*anime, entry, lastAvailable);
+  const int total = anime::estimateEpisodeCount(*anime, last);
+  const int end = total > 0 ? total : last;
+  const double scale = total > 0 ? total : last / 0.8;
+
   QRectF watchedRect{barRect};
-  watchedRect.setWidth(barRect.width() * anime::list::getProgressRatio(anime, entry));
+  watchedRect.setWidth(barRect.width() * anime::list::progressRatio(watched, total, last));
   painter->fillRect(watchedRect,
                     theme.isDark() ? QColor{12, 164, 12, 160} : QColor{12, 164, 12, 255});
 
   // v1 draws two more bands over the bar: the episodes that have aired and the ones already on
   // disk. Both are faint, so the watched part and the text stay readable.
-  const auto last_aired = anime->last_aired_episode > 0 ?
-    anime->last_aired_episode :
-    anime::estimateLastAiredEpisodeNumber(*anime);
-  const auto total_episodes = episodes > 0 ?
-    episodes :
-    anime::estimateEpisodeCount(*anime, last_aired);
+  if (scale > 0) {
+    const auto band = [&](const int from, const int to, const QColor& color) {
+      if (to <= from) return;
+      const auto width = barRect.width() / scale;
+      QRectF rect{barRect};
+      rect.setLeft(barRect.left() + width * from);
+      // In a long series an episode is narrower than a pixel, and would otherwise not be drawn.
+      rect.setWidth(std::max(1.0, width * (to - from)));
+      painter->fillRect(rect, color);
+    };
 
-  const auto band = [&](const int from, const int to, const QColor& color) {
-    if (to <= from) return;
-    const auto width = static_cast<double>(barRect.width()) / total_episodes;
-    QRectF rect{barRect};
-    rect.setLeft(barRect.left() + width * from);
-    // In a long series an episode is narrower than a pixel, and would otherwise not be drawn.
-    rect.setWidth(std::max(1.0, width * (to - from)));
-    painter->fillRect(rect, color);
-  };
-
-  if (akyuu::settings.listShowAvailableEpisodes()) {
-    // Each run is one rectangle, because the color is translucent and overlaps would show.
-    const auto ranges = track::library()->availableEpisodeRanges(anime->id);
-    for (const auto& [from, to] : track::progressBands(ranges, watched, total_episodes)) {
-      band(from, to, QColor{12, 164, 12, 64});
+    if (akyuu::settings.listShowAvailableEpisodes()) {
+      // Each run is one rectangle, because the color is translucent and overlaps would show.
+      const auto ranges = track::library()->availableEpisodeRanges(anime->id);
+      for (const auto& [from, to] : track::progressBands(ranges, watched, end)) {
+        band(from, to, QColor{12, 164, 12, 64});
+      }
     }
-  }
 
-  if (akyuu::settings.listShowAiredEpisodes()) {
-    const auto aired = std::min(last_aired, total_episodes);
-    band(watched, aired, QColor{190, 190, 190, 40});
+    if (akyuu::settings.listShowAiredEpisodes()) {
+      band(watched, std::min(last, end), QColor{190, 190, 190, 40});
+    }
   }
 
   if (textOutside) return;
