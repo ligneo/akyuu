@@ -89,29 +89,34 @@ void paintProgressBar(QPainter* painter, const QStyleOption& option, const Anime
 
   // v1 draws two more bands over the bar: the episodes that have aired and the ones already on
   // disk. Both are faint, so the watched part and the text stay readable.
-  if (episodes > 0) {
-    const auto band = [&](const int from, const int to, const QColor& color) {
-      if (to <= from) return;
-      const auto width = static_cast<double>(barRect.width()) / episodes;
-      QRectF rect{barRect};
-      rect.setLeft(barRect.left() + width * from);
-      // In a long series an episode is narrower than a pixel, and would otherwise not be drawn.
-      rect.setWidth(std::max(1.0, width * (to - from)));
-      painter->fillRect(rect, color);
-    };
+  const auto last_aired = anime->last_aired_episode > 0 ?
+    anime->last_aired_episode :
+    anime::estimateLastAiredEpisodeNumber(*anime);
+  const auto total_episodes = episodes > 0 ?
+    episodes :
+    anime::estimateEpisodeCount(*anime, last_aired);
 
-    if (akyuu::settings.listShowAvailableEpisodes()) {
-      // Each run is one rectangle, because the color is translucent and overlaps would show.
-      const auto ranges = track::library()->availableEpisodeRanges(anime->id);
-      for (const auto& [from, to] : track::progressBands(ranges, watched, episodes)) {
-        band(from, to, QColor{12, 164, 12, 64});
-      }
-    }
+  const auto band = [&](const int from, const int to, const QColor& color) {
+    if (to <= from) return;
+    const auto width = static_cast<double>(barRect.width()) / total_episodes;
+    QRectF rect{barRect};
+    rect.setLeft(barRect.left() + width * from);
+    // In a long series an episode is narrower than a pixel, and would otherwise not be drawn.
+    rect.setWidth(std::max(1.0, width * (to - from)));
+    painter->fillRect(rect, color);
+  };
 
-    if (akyuu::settings.listShowAiredEpisodes()) {
-      const auto aired = std::min(anime::estimateLastAiredEpisodeNumber(*anime), episodes);
-      band(watched, aired, QColor{190, 190, 190, 40});
+  if (akyuu::settings.listShowAvailableEpisodes()) {
+    // Each run is one rectangle, because the color is translucent and overlaps would show.
+    const auto ranges = track::library()->availableEpisodeRanges(anime->id);
+    for (const auto& [from, to] : track::progressBands(ranges, watched, total_episodes)) {
+      band(from, to, QColor{12, 164, 12, 64});
     }
+  }
+
+  if (akyuu::settings.listShowAiredEpisodes()) {
+    const auto aired = std::min(last_aired, total_episodes);
+    band(watched, aired, QColor{190, 190, 190, 40});
   }
 
   if (textOutside) return;
