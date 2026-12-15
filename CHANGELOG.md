@@ -22,6 +22,17 @@
 - The Discord settings say that activity sharing has to be on in Discord's Activity Privacy.
 - The window no longer stops responding for up to 5 seconds when Discord takes the connection but
   does not answer it.
+- A Kitsu library longer than one page is read in full. Kitsu encodes the link to the next page, which
+  was not understood, so only the first 500 entries were read and the rest were removed from the
+  list on the computer at every sync.
+- An anime removed from the list and saved again before the next sync stays on the list. Saved with
+  the same values, it was still removed from the service.
+- Plural forms such as "2 episodes" are used on systems in any language, not only English, instead
+  of "2 episode(s)".
+- Kaffeine and QMPlay2 are detected on Linux.
+- Exporting the list skips entries whose anime is missing instead of crashing, and writes `?` for an
+  unknown episode count.
+- AniList scores out of 10 with decimals show 0.0 and 10.0 like the other values.
 
 ## 0.6.1
 
