@@ -307,6 +307,14 @@ if (AKYUU_BUILD_TESTS AND BUILD_TESTING)
 	target_include_directories(akyuu-episode-compare-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 	target_link_libraries(akyuu-episode-compare-tests PRIVATE Qt6::Core anitomy nstd)
 	add_test(NAME episode-compare COMMAND akyuu-episode-compare-tests)
+	add_executable(akyuu-html-tags-tests
+		${CMAKE_SOURCE_DIR}/tests/html_tags.cpp
+		base/string.cpp
+	)
+	set_target_properties(akyuu-html-tags-tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests)
+	target_include_directories(akyuu-html-tags-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+	target_link_libraries(akyuu-html-tags-tests PRIVATE Qt6::Core nstd)
+	add_test(NAME html-tags COMMAND akyuu-html-tags-tests)
 	add_executable(akyuu-genre-rules-tests
 		${CMAKE_SOURCE_DIR}/tests/genre_rules.cpp
 		media/genre_rules.cpp

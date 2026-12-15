@@ -11,6 +11,7 @@
   for the anime did not match the file the next time (#17).
 - Specials and OVAs of a later season are recognized as in v1: `Season 2 Special` finds the 2nd
   season special. `Season 2 OVA 01` is no longer taken for the first episode of the 2nd season.
+- Synopses no longer show the links to other anime as raw HTML, such as `<a href="...">`.
 
 ## 0.6.1
 
