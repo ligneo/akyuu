@@ -22,6 +22,7 @@
 
 #include "media/anime_db.hpp"
 #include "media/anime_list.hpp"
+#include "media/anime_list_utils.hpp"
 #include "media/anime_utils.hpp"
 
 namespace anime {
@@ -58,8 +59,10 @@ Statistics computeStatistics() {
       case list::Status::Dropped:
         break;
       default: {
-        const auto remaining = estimateEpisodeCount(*item, estimateLastAiredEpisodeNumber(*item)) -
-                               entry.watched_episodes;
+        // As the progress bar counts them, but without the library folders, which are not known
+        // here
+        const auto last = list::lastEpisodeNumber(*item, &entry, 0);
+        const auto remaining = estimateEpisodeCount(*item, last) - entry.watched_episodes;
         if (remaining > 0) {
           stats.time_to_complete += episodeDuration(*item) * remaining;
         }

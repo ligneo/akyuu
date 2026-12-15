@@ -8,6 +8,8 @@
 - An airing series with a known episode count is no longer drawn as fully aired after its 13th
   week, and one that has not started yet is no longer drawn with an aired episode, as in Taiga v1
   and v2.
+- Time to complete in Statistics counts a series whose episode count is not known yet as its
+  progress bar does. A series 20 weeks in with 19 episodes aired counted 12 episodes instead of 26.
 - Settings > Application has a Rounded corners option. Turned off, the progress bars, badges,
   cards, search box and the boxes of the Profile page have square corners (#15).
 - On Windows, the first episode after Discord starts shows on Discord. Akyuu sent it before
