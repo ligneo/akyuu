@@ -48,13 +48,17 @@ signals:
 
 private:
   bool connectToDiscord();
-  bool waitForReady();
+  void readFrames();
   void retry();
+  void sendPending();
   void send(const int opcode, const QJsonObject& payload);
 
   // The activity on display, kept to be sent again when Discord starts or restarts later
   std::optional<QJsonObject> pending_;
   QTimer retryTimer_{this};
+  QTimer handshakeTimer_{this};
+  qsizetype pathIndex_ = 0;
+  bool ready_ = false;
   QLocalSocket socket_{this};
 };
 

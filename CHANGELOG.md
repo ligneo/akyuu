@@ -20,6 +20,8 @@
   seconds. Turning on Discord or sharing during an episode shows it right away. Both waited for
   the next episode before.
 - The Discord settings say that activity sharing has to be on in Discord's Activity Privacy.
+- The window no longer stops responding for up to 5 seconds when Discord takes the connection but
+  does not answer it.
 
 ## 0.6.1
 
