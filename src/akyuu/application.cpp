@@ -110,7 +110,10 @@ int Application::run() {
   setWindowIcon(gui::theme.getIcon("akyuu", "png"));
 
   QTranslator translator;
-  if (translator.load(QLocale::system(), "akyuu", "_", ":/i18n")) {
+  // The English file is loaded for a language with no translation too, because it holds the
+  // plural forms ("1 episode", "2 episodes") that the source strings leave as "%n episode(s)"
+  if (translator.load(QLocale::system(), "akyuu", "_", ":/i18n") ||
+      translator.load(u"akyuu_en"_s, u":/i18n"_s)) {
     installTranslator(&translator);
   }
 
