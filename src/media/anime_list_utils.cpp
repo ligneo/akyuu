@@ -71,17 +71,26 @@ Entry entryWithEpisodeWatched(const Details& item, const Entry* entry, const int
 
 void save(Entry entry) {
   const auto previous = db.entry(entry.anime_id);
-  const Entry baseline = previous ? *previous : Entry{.anime_id = entry.anime_id};
 
   Fields dirty;
-  if (baseline.watched_episodes != entry.watched_episodes) dirty |= Field::Episode;
-  if (baseline.score != entry.score) dirty |= Field::Score;
-  if (baseline.status != entry.status) dirty |= Field::Status;
-  if (baseline.rewatching != entry.rewatching) dirty |= Field::Rewatching;
-  if (baseline.rewatched_times != entry.rewatched_times) dirty |= Field::RewatchedTimes;
-  if (baseline.date_started != entry.date_started) dirty |= Field::DateStarted;
-  if (baseline.date_completed != entry.date_completed) dirty |= Field::DateCompleted;
-  if (baseline.notes != entry.notes) dirty |= Field::Notes;
+  if (previous && previous->pending_delete) {
+    // A removed entry that is saved again is added anew. Compared with the removed one it could
+    // look unchanged, which kept the removal and deleted it at the next sync. Until the removal is
+    // sent the service still has the entry, so it keeps its ID and every field is sent.
+    entry.id = previous->id;
+    dirty = Field::Episode | Field::Score | Field::Status | Field::Rewatching |
+            Field::RewatchedTimes | Field::DateStarted | Field::DateCompleted | Field::Notes;
+  } else {
+    const Entry baseline = previous ? *previous : Entry{.anime_id = entry.anime_id};
+    if (baseline.watched_episodes != entry.watched_episodes) dirty |= Field::Episode;
+    if (baseline.score != entry.score) dirty |= Field::Score;
+    if (baseline.status != entry.status) dirty |= Field::Status;
+    if (baseline.rewatching != entry.rewatching) dirty |= Field::Rewatching;
+    if (baseline.rewatched_times != entry.rewatched_times) dirty |= Field::RewatchedTimes;
+    if (baseline.date_started != entry.date_started) dirty |= Field::DateStarted;
+    if (baseline.date_completed != entry.date_completed) dirty |= Field::DateCompleted;
+    if (baseline.notes != entry.notes) dirty |= Field::Notes;
+  }
 
   if (!dirty) return;
 
