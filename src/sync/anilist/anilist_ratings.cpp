@@ -59,7 +59,7 @@ QList<Rating> ratingList(const RatingSystem ratingSystem) {
       break;
     case RatingSystem::Point_10_Decimal:
       return {
-        {  0,       "0"},
+        {  0,     "0.0"},
         { 10 * k, "1.0"},
         { 15 * k, "1.5"},
         { 20 * k, "2.0"},
@@ -78,7 +78,7 @@ QList<Rating> ratingList(const RatingSystem ratingSystem) {
         { 85 * k, "8.5"},
         { 90 * k, "9.0"},
         { 95 * k, "9.5"},
-        {100 * k,  "10"},
+        {100 * k, "10.0"},
       };
       break;
     case RatingSystem::Point_10:
