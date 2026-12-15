@@ -336,11 +336,18 @@ void MainWindow::initActions() {
           });
 
   ui_->actionToggleSharing->setChecked(akyuu::settings.sharingEnabled());
-  connect(ui_->actionToggleSharing, &QAction::toggled, this, [](const bool checked) {
+  connect(ui_->actionToggleSharing, &QAction::toggled, this, [this](const bool checked) {
     akyuu::settings.setSharingEnabled(checked);
-    // Turning it back on does not repeat the current episode; the next one is shared
-    if (!checked) share::discord()->clearPresence();
+    // Turning it back on shows the current episode on Discord. HTTP and IRC are not told again,
+    // since they already heard of it or will with the next one.
+    if (checked) {
+      refreshDiscordPresence();
+    } else {
+      share::discord()->clearPresence();
+    }
   });
+  connect(share::discord(), &share::Discord::settingsApplied, this,
+          &MainWindow::refreshDiscordPresence);
 
   connect(ui_->actionCheckForUpdates, &QAction::triggered, this, [this]() { checkForUpdates(); });
 
@@ -433,6 +440,18 @@ void MainWindow::shareEpisode(const std::optional<track::Episode>& episode) cons
 #ifdef Q_OS_LINUX
   share::irc::announce(*episode);
 #endif
+  updateDiscordPresence(*episode, false);
+}
+
+// The current episode on Discord, for when sharing or Discord is turned on while it plays
+void MainWindow::refreshDiscordPresence() const {
+  if (!akyuu::settings.sharingEnabled() || !akyuu::settings.discordEnabled()) return;
+
+  const auto episode = track::media::detection()->getCurrentEpisode();
+  if (!episode || episode->animeId() == anime::kUnknownId) return;
+
+  if (const auto entry = anime::db.entry(episode->animeId()); entry && entry->is_private) return;
+
   updateDiscordPresence(*episode, false);
 }
 

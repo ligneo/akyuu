@@ -16,6 +16,10 @@
   It was replaced by that page, and Akyuu then asked for it again thousands of times a minute.
 - The poster of an airing anime is checked once a week as intended. A reply that it had not
   changed did not count, so it was checked every time it was shown.
+- Discord shows the episode when it is started or restarted while the episode plays, within 15
+  seconds. Turning on Discord or sharing during an episode shows it right away. Both waited for
+  the next episode before.
+- The Discord settings say that activity sharing has to be on in Discord's Activity Privacy.
 
 ## 0.6.1
 

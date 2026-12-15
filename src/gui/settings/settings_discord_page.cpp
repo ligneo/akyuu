@@ -44,7 +44,8 @@ DiscordPage::DiscordPage(QWidget* parent)
   groupLayout->addWidget(m_checkUsername);
   groupLayout->addWidget(m_checkGroup);
 
-  const auto note = new QLabel(tr("Note: Requires using the Discord desktop client."), group);
+  const auto note = new QLabel(tr("Note: Requires the Discord desktop client, with activity sharing turned on in its "
+           "Activity Privacy settings."), group);
   note->setWordWrap(true);
   groupLayout->addWidget(note);
 

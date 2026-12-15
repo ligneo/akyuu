@@ -99,6 +99,7 @@ private slots:
   void about();
   void notifyEpisodeDetected(std::optional<track::Episode> episode);
   void shareEpisode(const std::optional<track::Episode>& episode) const;
+  void refreshDiscordPresence() const;
   void updateDiscordPresence(const track::Episode& episode, const bool force) const;
   void synchronize();
   void profile();

@@ -25,6 +25,7 @@
 #include <QJsonObject>
 #include <QStandardPaths>
 #include <QUuid>
+#include <chrono>
 
 #include "akyuu/accounts.hpp"
 #include "akyuu/settings.hpp"
@@ -77,7 +78,28 @@ QStringList socketPaths() {
 
 }  // namespace
 
-Discord::Discord(QObject* parent) : QObject(parent) {}
+Discord::Discord(QObject* parent) : QObject(parent) {
+  // Discord may start after the episode, or restart during it. The activity is sent then, rather
+  // than with the next episode.
+  constexpr auto kRetryInterval = std::chrono::seconds{15};
+  retryTimer_.setInterval(kRetryInterval);
+  connect(&retryTimer_, &QTimer::timeout, this, &Discord::retry);
+  connect(&socket_, &QLocalSocket::disconnected, this, [this]() {
+    if (pending_) retryTimer_.start();
+  });
+}
+
+void Discord::retry() {
+  if (!pending_ || !akyuu::settings.discordEnabled()) {
+    pending_.reset();
+    retryTimer_.stop();
+    return;
+  }
+  if (!connectToDiscord()) return;
+
+  send(Opcode::Frame, *pending_);
+  retryTimer_.stop();
+}
 
 bool Discord::connectToDiscord() {
   if (socket_.state() == QLocalSocket::ConnectedState) return true;
@@ -147,6 +169,7 @@ void Discord::send(const int opcode, const QJsonObject& payload) {
 
 void Discord::applySettings() {
   if (!akyuu::settings.discordEnabled()) clearPresence();
+  emit settingsApplied();
 }
 
 void Discord::updatePresence(QString details, QString state, const QString& largeImage,
@@ -158,7 +181,6 @@ void Discord::updatePresence(QString details, QString state, const QString& larg
   for (auto text : {&details, &state}) {
     if (text->size() > kLimit) *text = text->left(kLimit - 3) + u"..."_s;
   }
-  if (!connectToDiscord()) return;
 
   const auto service = services::currentServiceId();
 
@@ -199,18 +221,29 @@ void Discord::updatePresence(QString details, QString state, const QString& larg
     activity[u"timestamps"_s] = QJsonObject{{u"start"_s, static_cast<qint64>(timestamp)}};
   }
 
-  send(Opcode::Frame, {
-                          {u"cmd"_s, u"SET_ACTIVITY"_s},
-                          {u"nonce"_s, QUuid::createUuid().toString(QUuid::WithoutBraces)},
-                          {u"args"_s,
-                           QJsonObject{
-                               {u"pid"_s, QCoreApplication::applicationPid()},
-                               {u"activity"_s, activity},
-                           }},
-                      });
+  pending_ = QJsonObject{
+      {u"cmd"_s, u"SET_ACTIVITY"_s},
+      {u"nonce"_s, QUuid::createUuid().toString(QUuid::WithoutBraces)},
+      {u"args"_s,
+       QJsonObject{
+           {u"pid"_s, QCoreApplication::applicationPid()},
+           {u"activity"_s, activity},
+       }},
+  };
+
+  if (!connectToDiscord()) {
+    retryTimer_.start();
+    return;
+  }
+
+  send(Opcode::Frame, *pending_);
+  retryTimer_.stop();
 }
 
 void Discord::clearPresence() {
+  pending_.reset();
+  retryTimer_.stop();
+
   if (socket_.state() != QLocalSocket::ConnectedState) return;
 
   send(Opcode::Frame, {

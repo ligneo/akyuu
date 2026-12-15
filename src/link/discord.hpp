@@ -19,10 +19,13 @@
 #pragma once
 
 #include <QCoreApplication>
+#include <QJsonObject>
 #include <QLocalSocket>
 #include <QObject>
 #include <QString>
+#include <QTimer>
 #include <ctime>
+#include <optional>
 
 namespace share {
 
@@ -40,11 +43,18 @@ public:
                       const std::time_t timestamp, const bool force = false);
   void clearPresence();
 
+signals:
+  void settingsApplied();
+
 private:
   bool connectToDiscord();
   bool waitForReady();
+  void retry();
   void send(const int opcode, const QJsonObject& payload);
 
+  // The activity on display, kept to be sent again when Discord starts or restarts later
+  std::optional<QJsonObject> pending_;
+  QTimer retryTimer_{this};
   QLocalSocket socket_{this};
 };
 
