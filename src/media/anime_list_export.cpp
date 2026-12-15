@@ -43,9 +43,12 @@ bool exportAsMarkdown(const std::string& path) {
   std::map<anime::list::Status, std::vector<std::string>> status_lists;
 
   for (const auto& entry : anime::db.entries()) {
+    // An entry whose anime is not in the database has nothing to write
     const auto item = anime::db.item(entry.anime_id);
+    if (!item) continue;
+    const auto total = item->episode_count > 0 ? std::to_string(item->episode_count) : "?";
     const auto line =
-        std::format("{} ({}/{})", item->titles.romaji, entry.watched_episodes, item->episode_count);
+        std::format("{} ({}/{})", item->titles.romaji, entry.watched_episodes, total);
     status_lists[entry.status].push_back(line);
   }
 
@@ -122,6 +125,7 @@ bool exportAsXml(const std::string& path, const QMap<int, int>* malIds, int* ski
 
   QList<std::pair<anime::list::Entry, int>> exported;
   for (const auto& entry : anime::db.entries()) {
+    if (!anime::db.item(entry.anime_id)) continue;
     const int id = malIds ? malIds->value(entry.anime_id, 0) : entry.anime_id;
     if (id > 0) exported.append({entry, id});
   }
@@ -150,7 +154,7 @@ bool exportAsXml(const std::string& path, const QMap<int, int>* malIds, int* ski
     xml.writeNumberElement("series_animedb_id", id);
     xml.writeTextElement("series_title", item->titles.romaji);
     xml.writeTextElement("series_type", format_series_type(item->type));
-    xml.writeNumberElement("series_episodes", item->episode_count);
+    xml.writeNumberElement("series_episodes", std::max(item->episode_count, 0));
     xml.writeNumberElement("my_id", 0);
     xml.writeNumberElement("my_watched_episodes", entry.watched_episodes);
     xml.writeTextElement("my_start_date", entry.date_started.to_string());
