@@ -166,11 +166,16 @@ QJsonObject buildLibraryEntryObject(const anime::list::Entry& entry,
 std::optional<int> pagingOffset(const QJsonObject& links, const QString& key) {
   const QUrlQuery query{QUrl{links[key].toString()}};
 
-  if (!query.hasQueryItem(u"page[offset]"_s)) return std::nullopt;
+  // Kitsu sends the brackets percent-encoded (`page%5Boffset%5D`), which the name is not compared
+  // with unless it is decoded first
+  for (const auto& [name, value] : query.queryItems(QUrl::FullyDecoded)) {
+    if (name != u"page[offset]"_s) continue;
+    bool ok = false;
+    const auto offset = value.toInt(&ok);
+    return ok ? std::make_optional(offset) : std::nullopt;
+  }
 
-  bool ok = false;
-  const auto offset = query.queryItemValue(u"page[offset]"_s).toInt(&ok);
-  return ok ? std::make_optional(offset) : std::nullopt;
+  return std::nullopt;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
