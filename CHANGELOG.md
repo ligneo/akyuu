@@ -12,6 +12,10 @@
 - Specials and OVAs of a later season are recognized as in v1: `Season 2 Special` finds the 2nd
   season special. `Season 2 OVA 01` is no longer taken for the first episode of the 2nd season.
 - Synopses no longer show the links to other anime as raw HTML, such as `<a href="...">`.
+- A poster is kept when the server sends something that is not an image, such as an error page.
+  It was replaced by that page, and Akyuu then asked for it again thousands of times a minute.
+- The poster of an airing anime is checked once a week as intended. A reply that it had not
+  changed did not count, so it was checked every time it was shown.
 
 ## 0.6.1
 

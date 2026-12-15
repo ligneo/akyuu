@@ -19,6 +19,7 @@
 
 #include "image_provider.hpp"
 
+#include <QBuffer>
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
@@ -76,8 +77,15 @@ void ImageProvider::fetchPoster(const int id, const bool revalidate) {
   }
 
   m_manager->get(request, this, [this, id](QRestReply& reply) {
-    // The poster on disk is still current
-    if (reply.httpStatus() == 304) return;
+    // The poster on disk is still current. Its date is renewed, or it would be asked again every
+    // time it is shown, since being stale is judged by that date.
+    if (reply.httpStatus() == 304) {
+      QFile file{fileName(id)};
+      if (file.open(QIODevice::ReadWrite)) {
+        file.setFileTime(QDateTime::currentDateTime(), QFileDevice::FileModificationTime);
+      }
+      return;
+    }
 
     if (!reply.isHttpStatusSuccess() || reply.hasError()) {
       if (reply.httpStatus() == 404) {
@@ -94,10 +102,20 @@ void ImageProvider::fetchPoster(const int id, const bool revalidate) {
       return;
     }
 
+    // A page that is not an image (e.g. an error page sent with a success status) would replace a
+    // good poster and be read as no poster at all
+    auto body = reply.readBody();
+    QBuffer buffer{&body};
+    if (!QImageReader{&buffer}.canRead()) {
+      qWarning() << "Poster is not an image:" << id;
+      return;
+    }
+
     QFile file{fileName(id)};
     QDir().mkpath(QFileInfo(file).path());
     if (!file.open(QIODevice::WriteOnly)) return;
-    file.write(reply.readBody());
+    file.write(body);
+    file.close();
     m_retryAfter.remove(id);
     reloadPoster(id);
   });
