@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
 
 - The progress bar of a series whose episode count is not known yet shows the aired episodes and
   the ones in library folders too, by RadCraftplay (#16). They are drawn to the same scale as the
