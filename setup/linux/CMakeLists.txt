@@ -26,6 +26,8 @@ install(FILES "${AKYUU_BUNDLE}/usr/share/applications/io.github.ligneo.Akyuu.des
 	DESTINATION usr/share/applications)
 install(FILES "${AKYUU_BUNDLE}/usr/share/icons/hicolor/256x256/apps/io.github.ligneo.Akyuu.png"
 	DESTINATION usr/share/icons/hicolor/256x256/apps)
+install(FILES "${AKYUU_BUNDLE}/usr/share/metainfo/io.github.ligneo.Akyuu.metainfo.xml"
+	DESTINATION usr/share/metainfo)
 
 set(CPACK_GENERATOR "${AKYUU_FORMAT}")
 set(CPACK_PACKAGE_NAME akyuu)
@@ -52,7 +54,7 @@ set(CPACK_RPM_PACKAGE_RELEASE 1)
 # Private runtime libraries must not become system-wide providers or have their paths rewritten.
 set(CPACK_RPM_PACKAGE_RELOCATABLE OFF)
 set(CPACK_RPM_SPEC_MORE_DEFINE "%define __os_install_post %{nil}")
-set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION /opt /usr/bin /usr/share/applications /usr/share/icons /usr/share/icons/hicolor /usr/share/icons/hicolor/256x256 /usr/share/icons/hicolor/256x256/apps)
+set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION /opt /usr/bin /usr/share/applications /usr/share/icons /usr/share/icons/hicolor /usr/share/icons/hicolor/256x256 /usr/share/icons/hicolor/256x256/apps /usr/share/metainfo)
 if (prerelease)
 	set(CPACK_DEBIAN_PACKAGE_VERSION "${base_version}~${prerelease}")
 	set(CPACK_RPM_PACKAGE_RELEASE "0.${prerelease}.1")

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Akyuu installs AppStream metadata, so software centers such as GNOME Software and Discover show
+  its description, links and releases.
+
 ## 0.7.0
 
 - The progress bar of a series whose episode count is not known yet shows the aired episodes and
