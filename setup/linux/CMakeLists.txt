@@ -26,8 +26,11 @@ install(FILES "${AKYUU_BUNDLE}/usr/share/applications/io.github.ligneo.Akyuu.des
 	DESTINATION usr/share/applications)
 install(FILES "${AKYUU_BUNDLE}/usr/share/icons/hicolor/256x256/apps/io.github.ligneo.Akyuu.png"
 	DESTINATION usr/share/icons/hicolor/256x256/apps)
-install(FILES "${AKYUU_BUNDLE}/usr/share/metainfo/io.github.ligneo.Akyuu.metainfo.xml"
-	DESTINATION usr/share/metainfo)
+# The upgrade test packages an older AppImage that predates the metadata.
+set(metainfo "${AKYUU_BUNDLE}/usr/share/metainfo/io.github.ligneo.Akyuu.metainfo.xml")
+if (EXISTS "${metainfo}")
+	install(FILES "${metainfo}" DESTINATION usr/share/metainfo)
+endif()
 
 set(CPACK_GENERATOR "${AKYUU_FORMAT}")
 set(CPACK_PACKAGE_NAME akyuu)
