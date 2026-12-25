@@ -7,6 +7,7 @@
 - Ctrl and + on the numeric keypad adds an episode in the anime list, as in v1. It zoomed the page
   instead.
 - Esc clears the search box, as in v1.
+- Enter opens the details of the selected anime in History, as in v1.
 
 ## 0.7.0
 

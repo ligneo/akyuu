@@ -23,6 +23,7 @@
 #include <QHeaderView>
 #include <QLayout>
 #include <QMenu>
+#include <QShortcut>
 #include <QToolButton>
 #include <QUrl>
 
@@ -71,6 +72,13 @@ HistoryWidget::HistoryWidget(QWidget* parent)
 
   connect(m_view, &QWidget::customContextMenuRequested, this, &HistoryWidget::showContextMenu);
   connect(m_view, &QTreeView::doubleClicked, this, &HistoryWidget::showMediaDialog);
+
+  // Enter acts like a double click, as in v1. `activated` would also follow a single click in styles
+  // that ask for it.
+  for (const auto key : {Qt::Key_Return, Qt::Key_Enter}) {
+    connect(new QShortcut(key, m_view, nullptr, nullptr, Qt::WidgetShortcut), &QShortcut::activated,
+            this, [this]() { showMediaDialog(m_view->currentIndex()); });
+  }
 }
 
 void HistoryWidget::initToolbar() {
