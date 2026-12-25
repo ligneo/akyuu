@@ -64,6 +64,8 @@ void Service::onAuthenticationCompleted(bool authenticated) {
     case ServiceId::AniList:
       akyuu::accounts.setAnilistAuthenticated(authenticated);
       break;
+    case ServiceId::Unknown:
+      break;
   }
 
   if (authenticated) {
@@ -98,6 +100,7 @@ QString serviceName(const ServiceId serviceId) {
     case ServiceId::MyAnimeList: return "MyAnimeList";
     case ServiceId::Kitsu: return "Kitsu";
     case ServiceId::AniList: return "AniList";  
+    case ServiceId::Unknown: break;
   }
   // clang-format on
   return "Akyuu";
@@ -109,6 +112,7 @@ QString serviceSlug(const ServiceId serviceId) {
     case ServiceId::MyAnimeList: return "myanimelist";
     case ServiceId::Kitsu: return "kitsu";
     case ServiceId::AniList: return "anilist";
+    case ServiceId::Unknown: break;
   }
   // clang-format on
   return "akyuu";
@@ -131,6 +135,8 @@ void authenticateUser() {
     case ServiceId::AniList:
       anilist::Service::instance()->authenticateUser();
       break;
+    case ServiceId::Unknown:
+      break;
   }
 }
 
@@ -144,6 +150,8 @@ void fetchAnime(const int id) {
       break;
     case ServiceId::AniList:
       anilist::Service::instance()->fetchAnime(id);
+      break;
+    case ServiceId::Unknown:
       break;
   }
 }
@@ -159,6 +167,8 @@ void fetchListEntries() {
     case ServiceId::AniList:
       anilist::Service::instance()->fetchListEntries();
       break;
+    case ServiceId::Unknown:
+      break;
   }
 }
 
@@ -173,6 +183,8 @@ void search(const SearchParams& params) {
     case ServiceId::AniList:
       anilist::Service::instance()->search(params);
       break;
+    case ServiceId::Unknown:
+      break;
   }
 }
 
@@ -186,6 +198,8 @@ void refreshUser() {
       break;
     case ServiceId::AniList:
       anilist::Service::instance()->refreshUser();
+      break;
+    case ServiceId::Unknown:
       break;
   }
 }
@@ -235,6 +249,8 @@ void addListEntry(const int id, const anime::list::Fields dirty) {
     case ServiceId::AniList:
       anilist::Service::instance()->addListEntry(id, dirty);
       break;
+    case ServiceId::Unknown:
+      break;
   }
 }
 
@@ -248,6 +264,8 @@ void updateListEntry(const int id, const anime::list::Fields dirty) {
       break;
     case ServiceId::AniList:
       anilist::Service::instance()->updateListEntry(id, dirty);
+      break;
+    case ServiceId::Unknown:
       break;
   }
 }
@@ -263,6 +281,8 @@ void deleteListEntry(const int id) {
     case ServiceId::AniList:
       anilist::Service::instance()->deleteListEntry(id);
       break;
+    case ServiceId::Unknown:
+      break;
   }
 }
 
@@ -274,6 +294,8 @@ bool isUserAuthenticated() {
       return akyuu::accounts.kitsuAuthenticated();
     case ServiceId::AniList:
       return akyuu::accounts.anilistAuthenticated();
+    case ServiceId::Unknown:
+      break;
   }
   return false;
 }
@@ -288,6 +310,8 @@ bool willAuthenticate() {
       return !akyuu::accounts.kitsuAccessToken().empty();
     case ServiceId::AniList:
       return !akyuu::accounts.anilistToken().empty();
+    case ServiceId::Unknown:
+      break;
   }
   return false;
 }
@@ -302,6 +326,8 @@ QString animePageUrl(const int id) {
       return QString::fromStdString(kitsu::animePageUrl(id));
     case ServiceId::AniList:
       return QString::fromStdString(anilist::animePageUrl(id));
+    case ServiceId::Unknown:
+      break;
   }
   return {};
 }

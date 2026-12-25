@@ -157,6 +157,8 @@ MediaDialog::MediaDialog(QWidget* parent) : QDialog(parent), ui_(new Ui::MediaDi
         }
         break;
       }
+      case services::ServiceId::Unknown:
+        break;
     }
 
     // Reset progress

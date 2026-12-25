@@ -50,6 +50,9 @@ TrayIcon::TrayIcon(QObject* parent, QMenu* menu) {
               case QSystemTrayIcon::ActivationReason::MiddleClick:
                 emit activated();
                 break;
+              case QSystemTrayIcon::ActivationReason::Context:
+              case QSystemTrayIcon::ActivationReason::Unknown:
+                break;
             }
           });
 

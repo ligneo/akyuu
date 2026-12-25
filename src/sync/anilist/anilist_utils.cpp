@@ -50,6 +50,7 @@ QString fromListStatus(const anime::list::Status value) {
     case anime::list::Status::OnHold: return "PAUSED";
     case anime::list::Status::Dropped: return "DROPPED";
     case anime::list::Status::PlanToWatch: return "PLANNING";
+    case anime::list::Status::NotInList: break;
   }
   // clang-format on
   return "";
