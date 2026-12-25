@@ -1,6 +1,7 @@
 /**
  * Akyuu
  * Copyright (C) 2010-2026, Eren Okka
+ * Copyright (C) 2026, cenky <cenkkgl@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -33,14 +34,14 @@ namespace compat::v1 {
 struct QueueItem {
   int anime_id = 0;
   bool delete_entry = false;
-  std::optional<int> episode;
-  std::optional<int> score;
-  std::optional<anime::list::Status> status;
-  std::optional<bool> rewatching;
-  std::optional<int> rewatched_times;
-  std::optional<std::string> notes;
-  std::optional<FuzzyDate> date_started;
-  std::optional<FuzzyDate> date_completed;
+  std::optional<int> episode{};
+  std::optional<int> score{};
+  std::optional<anime::list::Status> status{};
+  std::optional<bool> rewatching{};
+  std::optional<int> rewatched_times{};
+  std::optional<std::string> notes{};
+  std::optional<FuzzyDate> date_started{};
+  std::optional<FuzzyDate> date_completed{};
 };
 
 QList<anime::HistoryItem> readHistory(const std::string& path);

@@ -71,10 +71,10 @@ struct Entry {
   int rewatched_times = 0;
   bool rewatching = false;
   int rewatching_ep = 0;
-  FuzzyDate date_started;
-  FuzzyDate date_completed;
+  FuzzyDate date_started{};
+  FuzzyDate date_completed{};
   std::time_t last_updated = 0;
-  std::string notes;
+  std::string notes{};
   bool pending_delete = false;
 };
 

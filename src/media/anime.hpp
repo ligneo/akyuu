@@ -81,10 +81,10 @@ constexpr int kUnknownId = 0;
 constexpr double kUnknownScore = 0.0;
 
 struct Titles {
-  std::string romaji;
-  std::string english;
-  std::string japanese;
-  std::vector<std::string> synonyms;
+  std::string romaji{};
+  std::string english{};
+  std::string japanese{};
+  std::vector<std::string> synonyms{};
 };
 
 struct Details {
@@ -97,19 +97,19 @@ struct Details {
   AgeRating age_rating = AgeRating::Unknown;
   Status status = Status::Unknown;
   Type type = Type::Unknown;
-  FuzzyDate date_started;
-  FuzzyDate date_finished;
+  FuzzyDate date_started{};
+  FuzzyDate date_finished{};
   float score = 0.0f;
   int popularity_rank = 0;
-  std::string image_url;
-  std::string slug;
-  std::string synopsis;
-  std::string trailer_id;
-  Titles titles;
-  std::vector<std::string> genres;
-  std::vector<std::string> producers;
-  std::vector<std::string> studios;
-  std::vector<std::string> tags;
+  std::string image_url{};
+  std::string slug{};
+  std::string synopsis{};
+  std::string trailer_id{};
+  Titles titles{};
+  std::vector<std::string> genres{};
+  std::vector<std::string> producers{};
+  std::vector<std::string> studios{};
+  std::vector<std::string> tags{};
   int last_aired_episode = 0;
   std::time_t next_episode_time = 0;
 };

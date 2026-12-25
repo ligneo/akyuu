@@ -32,10 +32,10 @@ namespace services {
 
 struct QueueItem {
   int anime_id = 0;
-  anime::list::Fields dirty;
+  anime::list::Fields dirty{};
   std::time_t time = 0;
   int retry_count = 0;
-  std::string last_error;
+  std::string last_error{};
 };
 
 class Queue final : public QObject {

@@ -36,12 +36,12 @@ enum class SearchSort {
 };
 
 struct SearchParams {
-  QString text;
-  std::optional<int> year;
-  std::optional<anime::SeasonName> season;
-  std::optional<anime::Type> type;
-  std::optional<anime::Status> status;
-  std::optional<SearchSort> sort;
+  QString text{};
+  std::optional<int> year{};
+  std::optional<anime::SeasonName> season{};
+  std::optional<anime::Type> type{};
+  std::optional<anime::Status> status{};
+  std::optional<SearchSort> sort{};
   Qt::SortOrder sortOrder = Qt::SortOrder::AscendingOrder;
 
   bool operator==(const SearchParams&) const = default;

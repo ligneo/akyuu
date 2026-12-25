@@ -43,12 +43,12 @@ struct AnimeListStatusFilter {
 };
 
 struct AnimeListProxyModelFilter {
-  std::optional<int> year;
-  std::optional<int> season;
-  std::optional<int> type;
-  std::optional<int> status;
-  AnimeListStatusFilter listStatus;
-  QString text;
+  std::optional<int> year{};
+  std::optional<int> season{};
+  std::optional<int> type{};
+  std::optional<int> status{};
+  AnimeListStatusFilter listStatus{};
+  QString text{};
   // The adult title mode and the genre rules, see `ContentFilter`. The anime list leaves them out,
   // as everything there was added on purpose.
   bool content = false;

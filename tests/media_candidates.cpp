@@ -37,7 +37,8 @@ void require(bool condition, const char* message) {
 }
 
 Media session(MediaState state, std::string title, std::string url = {}) {
-  Media media{.state = state};
+  Media media;
+  media.state = state;
   media.information.push_back({MediaInfoType::Title, std::move(title)});
   if (!url.empty()) media.information.push_back({MediaInfoType::Url, std::move(url)});
   return media;
