@@ -54,6 +54,10 @@ int main() {
           "a later part should be appended");
   require(lookupTitle(parse("[Group] Title Cour 2 - 05 [1080p].mkv")), "Title Part 2",
           "a cour should be looked up as a part");
+  require(lookupTitle(parse("[Group] Title 2nd Cour - 05 [1080p].mkv")), "Title Part 2",
+          "a cour can come after its number");
+  require(lookupTitle(parse("[Group] Title S3 P2 - 05 [1080p].mkv")), "Title Season 3 Part 2",
+          "a part can be abbreviated after the season");
   require(lookupTitle(parse("[Group] Title 3rd Season Part 2 - 05 [1080p].mkv")),
           "Title Season 3 Part 2", "a part of a later season should be appended after the season");
   require(lookupTitle(parse("[Group] Title Part 1 - 05 [1080p].mkv")), "Title",
