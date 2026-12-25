@@ -25,6 +25,9 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
 	install(FILES io.github.ligneo.Akyuu.metainfo.xml
 		DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo
 	)
+	install(FILES akyuu.1
+		DESTINATION ${CMAKE_INSTALL_MANDIR}/man1
+	)
 
 	if (AKYUU_BUILD_TESTS AND BUILD_TESTING)
 		set(metainfo ${CMAKE_CURRENT_SOURCE_DIR}/io.github.ligneo.Akyuu.metainfo.xml)

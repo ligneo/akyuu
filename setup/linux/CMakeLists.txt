@@ -26,10 +26,14 @@ install(FILES "${AKYUU_BUNDLE}/usr/share/applications/io.github.ligneo.Akyuu.des
 	DESTINATION usr/share/applications)
 install(FILES "${AKYUU_BUNDLE}/usr/share/icons/hicolor/256x256/apps/io.github.ligneo.Akyuu.png"
 	DESTINATION usr/share/icons/hicolor/256x256/apps)
-# The upgrade test packages an older AppImage that predates the metadata.
+# The upgrade test packages an older AppImage that predates the metadata and the man page.
 set(metainfo "${AKYUU_BUNDLE}/usr/share/metainfo/io.github.ligneo.Akyuu.metainfo.xml")
 if (EXISTS "${metainfo}")
 	install(FILES "${metainfo}" DESTINATION usr/share/metainfo)
+endif()
+set(manpage "${AKYUU_BUNDLE}/usr/share/man/man1/akyuu.1")
+if (EXISTS "${manpage}")
+	install(FILES "${manpage}" DESTINATION usr/share/man/man1)
 endif()
 
 set(CPACK_GENERATOR "${AKYUU_FORMAT}")
@@ -57,7 +61,7 @@ set(CPACK_RPM_PACKAGE_RELEASE 1)
 # Private runtime libraries must not become system-wide providers or have their paths rewritten.
 set(CPACK_RPM_PACKAGE_RELOCATABLE OFF)
 set(CPACK_RPM_SPEC_MORE_DEFINE "%define __os_install_post %{nil}")
-set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION /opt /usr/bin /usr/share/applications /usr/share/icons /usr/share/icons/hicolor /usr/share/icons/hicolor/256x256 /usr/share/icons/hicolor/256x256/apps /usr/share/metainfo)
+set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION /opt /usr/bin /usr/share/applications /usr/share/icons /usr/share/icons/hicolor /usr/share/icons/hicolor/256x256 /usr/share/icons/hicolor/256x256/apps /usr/share/man /usr/share/man/man1 /usr/share/metainfo)
 if (prerelease)
 	set(CPACK_DEBIAN_PACKAGE_VERSION "${base_version}~${prerelease}")
 	set(CPACK_RPM_PACKAGE_RELEASE "0.${prerelease}.1")

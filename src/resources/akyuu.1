@@ -1,0 +1,52 @@
+.\" Copyright (C) 2026, cenky <cenkkgl@gmail.com>
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH AKYUU 1 "2026-12-25" "Akyuu" "User Commands"
+.SH NAME
+akyuu \- track the anime you watch and synchronize your progress
+.SH SYNOPSIS
+.B akyuu
+.RB [ \-\-debug ]
+.RB [ \-\-minimized ]
+.RB [ \-\-verbose ]
+.SH DESCRIPTION
+Akyuu detects the anime videos you watch in media players and supported browsers and updates your
+list on AniList, Kitsu or MyAnimeList.
+It helps you manage your anime library, follow the season and find new episodes.
+.PP
+Only one instance runs at a time.
+Starting Akyuu again shows the window of the running one.
+.SH OPTIONS
+.TP
+.B \-\-debug
+Write debug messages to the log as well.
+Without it, the log holds warnings and errors.
+.TP
+.B \-\-minimized
+Start in the system tray without showing the window.
+.TP
+.B \-\-verbose
+Enable verbose output.
+No message depends on this option yet.
+.PP
+The options of every Qt application, such as
+.BR \-platform ,
+are accepted too.
+.SH FILES
+.TP
+.I $XDG_DATA_HOME/akyuu/data/
+Settings, accounts, the anime database and the history.
+.I ~/.local/share
+is used if
+.B XDG_DATA_HOME
+is not set.
+.TP
+.I $XDG_DATA_HOME/akyuu/data/logs/
+One log file for each day.
+.SH BUGS
+Report bugs at
+.UR https://github.com/ligneo/akyuu/issues
+.UE .
+.SH SEE ALSO
+The Akyuu wiki at
+.UR https://github.com/ligneo/akyuu/wiki
+.UE .
