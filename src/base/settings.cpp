@@ -63,11 +63,9 @@ void Settings::setValue(QAnyStringView key, const QVariant& value) const {
 
   auto store = settings();
   store.setValue(key, value);
-  if (isPrivate()) {
-    store.sync();
-    if (store.status() != QSettings::NoError) {
-      qWarning() << "Could not save private settings:" << fileName();
-    }
+  store.sync();
+  if (store.status() != QSettings::NoError) {
+    qWarning() << "Could not save settings:" << fileName();
   }
 }
 

@@ -43,6 +43,31 @@ private:
   QString path_;
 };
 
+// The settings without anything private in them, such as settings.json
+class PublicSettings final : public base::Settings {
+public:
+  explicit PublicSettings(const QString& path) : path_(path) {}
+  QVariant read(const QString& key) const {
+    return value(key, QStringLiteral("unavailable"));
+  }
+  void write(const QString& key, const QString& value) const {
+    setValue(key, value);
+  }
+
+private:
+  QString fileName() const override {
+    return path_;
+  }
+  QString path_;
+};
+
+int warnings = 0;
+
+void countWarnings(const QtMsgType type, const QMessageLogContext&, const QString& message) {
+  if (type == QtWarningMsg) ++warnings;
+  std::cerr << message.toStdString() << '\n';
+}
+
 void require(const bool condition, const char* message) {
   if (condition) return;
   std::cerr << message << '\n';
@@ -135,6 +160,20 @@ int main(int argc, char** argv) {
           "A blocked destination should return the default");
   require(!readFile(existingPath).contains("must-not-be-written"),
           "A failed creation changed existing content");
+
+  // A save that fails is reported, and one that works is not
+  qInstallMessageHandler(countWarnings);
+  PublicSettings saved{directory.filePath(QStringLiteral("public/settings.json"))};
+  saved.write(QStringLiteral("key"), QStringLiteral("value"));
+  require(saved.read(QStringLiteral("key")) == QStringLiteral("value"), "Settings were not saved");
+  require(warnings == 0, "A successful save was reported as failed");
+  PublicSettings unsaved{existingPath + QStringLiteral("/settings.json")};
+  unsaved.write(QStringLiteral("key"), QStringLiteral("must-not-be-written"));
+  require(unsaved.read(QStringLiteral("key")) == QStringLiteral("unavailable"),
+          "A blocked destination should return the default");
+  require(warnings == 1, "A failed save was not reported");
+  qInstallMessageHandler(nullptr);
+
 #ifdef Q_OS_LINUX
   PrivateSettings unrestrictable{QStringLiteral("/proc/self/status")};
   require(unrestrictable.read(QStringLiteral("token")) == QStringLiteral("unavailable"),

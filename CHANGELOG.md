@@ -8,6 +8,7 @@
   instead.
 - Esc clears the search box, as in v1.
 - Enter opens the details of the selected anime in History, as in v1.
+- The log says when the settings could not be saved, as it did for the accounts.
 
 ## 0.7.0
 
