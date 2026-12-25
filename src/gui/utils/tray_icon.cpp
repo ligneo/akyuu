@@ -64,6 +64,9 @@ void TrayIcon::showMessage(const QString& title, const QString& text) const {
 
   // Qt's default of 10 seconds is sent as an explicit expiry, which servers such
   // as HyprYou treat as "remove from history". -1 lets the server decide.
+  // Qt's own tray icon also starts its attention timer with this value, so each message logs
+  // "QTimer::start: negative intervals aren't allowed". The timer then runs for 1 ms, which
+  // only ends the NeedsAttention state early.
   m_icon->showMessage(title, text, QSystemTrayIcon::Information, -1);
 }
 
