@@ -1048,6 +1048,14 @@ void MainWindow::initToolbar() {
       emit m_searchBox->returnPressed();
     });
 
+    // As in v1. Deleted as if typed, which `clear` is not, so that a search waiting for a pause in
+    // typing is called off and undo brings the text back.
+    connect(new QShortcut(Qt::Key_Escape, m_searchBox, nullptr, nullptr, Qt::WidgetShortcut),
+            &QShortcut::activated, m_searchBox, [this]() {
+              m_searchBox->selectAll();
+              m_searchBox->del();
+            });
+
     const auto before = ui_->actionSettings;
     const auto insertSpacer = [this](QAction* before) {
       ui_->toolbar->insertWidget(before, [this]() {
