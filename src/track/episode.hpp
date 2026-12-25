@@ -1,6 +1,7 @@
 /**
  * Akyuu
  * Copyright (C) 2010-2026, Eren Okka
+ * Copyright (C) 2026, cenky <cenkkgl@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -42,7 +43,8 @@ public:
   bool contains(const anitomy::ElementKind kind) const;
   std::string element(const anitomy::ElementKind kind, const std::string placeholder = {}) const;
   std::vector<std::string> elements(const anitomy::ElementKind kind) const;
-  void addElement(const anitomy::ElementKind kind, const std::string& value);
+  void addElement(const anitomy::ElementKind kind, const std::string& value,
+                  const size_t position = 0);
   void removeElements(const anitomy::ElementKind kind);
 
 private:

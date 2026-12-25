@@ -63,10 +63,14 @@ std::optional<std::pair<int, int>> Episode::episodeNumberRange() const {
 }
 
 void Episode::setEpisodeNumberRange(const std::pair<int, int>& range) {
+  // The position is kept, because it tells a part of the series from one in the episode title
+  const auto it = find(anitomy::ElementKind::Episode);
+  const auto position = it != elements_.end() ? it->position : 0;
+
   removeElements(anitomy::ElementKind::Episode);
-  addElement(anitomy::ElementKind::Episode, std::to_string(range.first));
+  addElement(anitomy::ElementKind::Episode, std::to_string(range.first), position);
   if (range.second > range.first) {
-    addElement(anitomy::ElementKind::Episode, std::to_string(range.second));
+    addElement(anitomy::ElementKind::Episode, std::to_string(range.second), position);
   }
 }
 
@@ -96,8 +100,9 @@ std::vector<std::string> Episode::elements(const anitomy::ElementKind kind) cons
          std::ranges::to<std::vector>();
 }
 
-void Episode::addElement(const anitomy::ElementKind kind, const std::string& value) {
-  elements_.emplace_back(anitomy::Element{.kind = kind, .value = value});
+void Episode::addElement(const anitomy::ElementKind kind, const std::string& value,
+                         const size_t position) {
+  elements_.emplace_back(anitomy::Element{.kind = kind, .value = value, .position = position});
 }
 
 void Episode::removeElements(const anitomy::ElementKind kind) {

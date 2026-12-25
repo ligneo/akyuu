@@ -168,6 +168,7 @@ target_sources(akyuu PRIVATE
 	track/recognition_path.hpp
 	track/recognition_relations.cpp
 	track/recognition_relations.hpp
+	track/recognition_title.cpp
 	track/recognition_validate.cpp
 	track/recognition_validate.hpp
 	track/scanner.cpp
@@ -307,6 +308,18 @@ if (AKYUU_BUILD_TESTS AND BUILD_TESTING)
 	target_include_directories(akyuu-episode-compare-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 	target_link_libraries(akyuu-episode-compare-tests PRIVATE Qt6::Core anitomy nstd)
 	add_test(NAME episode-compare COMMAND akyuu-episode-compare-tests)
+	add_executable(akyuu-recognition-title-tests
+		${CMAKE_SOURCE_DIR}/tests/recognition_title.cpp
+		track/episode.cpp
+		track/recognition_title.cpp
+		base/string.cpp
+	)
+	set_target_properties(akyuu-recognition-title-tests PROPERTIES
+		RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests
+	)
+	target_include_directories(akyuu-recognition-title-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+	target_link_libraries(akyuu-recognition-title-tests PRIVATE Qt6::Core anitomy nstd)
+	add_test(NAME recognition-title COMMAND akyuu-recognition-title-tests)
 	add_executable(akyuu-html-tags-tests
 		${CMAKE_SOURCE_DIR}/tests/html_tags.cpp
 		base/string.cpp

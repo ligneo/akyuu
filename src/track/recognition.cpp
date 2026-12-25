@@ -104,41 +104,6 @@ void moveFractionalNumberToTitle(Episode& episode) {
 
 }  // namespace
 
-// Sequels are separate entries with titles of their own (e.g. "Sousou no Frieren 2nd Season"),
-// while file names only have the season number. Appending the season to the title is enough to
-// tell them apart, because normalization reduces both forms to the same number. Like v1, the part
-// and the type are appended as well, so that "Season 2 Special" finds the special of the second
-// season ("2nd Season Special") instead of the season itself.
-std::string lookupTitle(const Episode& episode) {
-  auto title = episode.element(anitomy::ElementKind::Title);
-  if (title.empty()) return title;
-
-  const auto season = toInt(episode.element(anitomy::ElementKind::Season));
-  if (season <= 1) return title;
-
-  title = std::format("{} Season {}", title, season);
-
-  const auto episodeTitle = episode.element(anitomy::ElementKind::EpisodeTitle);
-  if (episodeTitle.starts_with("Part ") || episodeTitle.starts_with("Cour ")) {
-    title = std::format("{} {}", title, episodeTitle);
-  }
-
-  // Only the types that are entries of their own. "TV" is often a tag in the file name of an
-  // ordinary episode, and the season would no longer be found with it.
-  static const std::vector<std::string> entryTypes{
-      "Gekijouban", "Movie", "OAD", "OAV", "ONA", "OVA", "SP", "Special", "Specials",
-  };
-  const auto type = episode.element(anitomy::ElementKind::Type);
-  const bool isEntryType = std::ranges::any_of(entryTypes, [&type](const std::string& entryType) {
-    return compareStrings(type, entryType, Qt::CaseInsensitive) == 0;
-  });
-  if (isEntryType && !title.ends_with(type)) {
-    title = std::format("{} {}", title, type);
-  }
-
-  return title;
-}
-
 Episode parse(std::string_view input, const anitomy::Options options) {
   Episode episode;
 
