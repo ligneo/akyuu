@@ -50,12 +50,7 @@ int partNumber(const Episode& episode) {
 
 }  // namespace
 
-// Sequels are separate entries with titles of their own (e.g. "Sousou no Frieren 2nd Season"),
-// while file names only have the season number. Appending the season to the title is enough to
-// tell them apart, because normalization reduces both forms to the same number. Like v1, the part
-// and the type are appended as well, so that "Season 2 Special" finds the special of the second
-// season ("2nd Season Special") instead of the season itself.
-std::string lookupTitle(const Episode& episode) {
+std::string seriesTitle(const Episode& episode) {
   auto title = episode.element(anitomy::ElementKind::Title);
   if (title.empty()) return title;
 
@@ -67,7 +62,21 @@ std::string lookupTitle(const Episode& episode) {
     title = std::format("{} Part {}", title, part);
   }
 
-  if (season <= 1) return title;
+  return title;
+}
+
+// Sequels are separate entries with titles of their own (e.g. "Sousou no Frieren 2nd Season"),
+// while file names only have the season number. Appending the season to the title is enough to
+// tell them apart, because normalization reduces both forms to the same number. Like v1, the part
+// and the type are appended as well, so that "Season 2 Special" finds the special of the second
+// season ("2nd Season Special") instead of the season itself.
+std::string lookupTitle(const Episode& episode) {
+  auto title = seriesTitle(episode);
+  if (title.empty()) return title;
+
+  const auto season = toInt(episode.element(anitomy::ElementKind::Season));
+  const bool isSpecial = isSpecialSeason(episode);
+  if (season <= 1 && !isSpecial) return title;
 
   const auto episodeTitle = episode.element(anitomy::ElementKind::EpisodeTitle);
   if (episodeTitle.starts_with("Part ") || episodeTitle.starts_with("Cour ")) {
@@ -85,9 +94,15 @@ std::string lookupTitle(const Episode& episode) {
   });
   if (isEntryType && !title.ends_with(type)) {
     title = std::format("{} {}", title, type);
+  } else if (isSpecial && !isEntryType) {
+    title = std::format("{} Special", title);
   }
 
   return title;
+}
+
+bool isSpecialSeason(const Episode& episode) {
+  return std::ranges::contains(episode.elements(anitomy::ElementKind::Season), "00");
 }
 
 }  // namespace track::recognition

@@ -33,8 +33,14 @@ namespace track::recognition {
 Episode parse(std::string_view input, const anitomy::Options options = {});
 Episode parseFileInfo(const QFileInfo& info, const anitomy::Options options = {});
 
+// The title of the series that the episode is from, with a later season and part appended
+std::string seriesTitle(const Episode& episode);
+
 // The title that is looked up for an episode, with the season and the type of sequels appended
 std::string lookupTitle(const Episode& episode);
+
+// Whether the episode is numbered among the specials of a series (e.g. `Title S00E02`)
+bool isSpecialSeason(const Episode& episode);
 
 int identify(Episode& episode);
 

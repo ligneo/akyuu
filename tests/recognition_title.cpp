@@ -67,6 +67,16 @@ int main() {
   require(lookupTitle(parse("[Group] Title - S01E17 (WEB 1080p) | Other Title Part 2")), "Title",
           "a part in another name of the series should be left out");
 
+  // Season 0 holds the specials, which are not episodes of the series.
+  require(lookupTitle(parse("[Group] Title - S00E02 [1080p].mkv")), "Title Special",
+          "a special should not be looked up as the series");
+  require(lookupTitle(parse("[Group] Title - S00E02 (OVA) [1080p].mkv")), "Title OVA",
+          "a special with a type should be looked up with the type");
+  require(track::recognition::seriesTitle(parse("[Group] Film Part 2 S00E01 [1080p].mkv")),
+          "Film Part 2", "a film of a later part should keep its part");
+  require(lookupTitle(parse("[Group] Title - S01E02 [1080p].mkv")), "Title",
+          "the first season should be looked up by the title");
+
   // A redirection replaces the episode, which should not move it before the part.
   auto redirected = parse("[Group] Title Part 2 - 14 [1080p].mkv");
   redirected.setEpisodeNumberRange({2, 2});

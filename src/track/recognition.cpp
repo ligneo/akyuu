@@ -46,7 +46,14 @@ QString formatEpisodeRange(const std::pair<int, int>& range) {
   return QString::number(range.first);
 }
 
-int identifyByTitle(Episode& episode, const std::string& normalizedTitle) {
+// Entries of these types are series that can have specials, rather than specials themselves
+bool isSeries(const anime::Details& item) {
+  return item.type != anime::Type::Movie && item.type != anime::Type::Ova &&
+         item.type != anime::Type::Special;
+}
+
+int identifyByTitle(Episode& episode, const std::string& normalizedTitle,
+                    const bool allowSeries = true) {
   std::vector<Cache::Data::Match> matches;
 
   if (const auto data = cache()->find(normalizedTitle)) {
@@ -58,6 +65,8 @@ int identifyByTitle(Episode& episode, const std::string& normalizedTitle) {
   for (const auto& match : matches) {
     const auto item = anime::db.item(match.id);
     if (!item) continue;
+
+    if (!allowSeries && isSeries(*item)) continue;
 
     if (!isValidEpisodeType(episode)) continue;
 
@@ -149,6 +158,12 @@ int identify(Episode& episode) {
 
   for (const auto& title : titleCandidates(episode)) {
     if (const auto id = identifyByTitle(episode, title); id != anime::kUnknownId) return id;
+  }
+
+  // Films and OVAs are released among the specials with their own title as well (e.g.
+  // `Film Title S00E01`). A series of that title is only the one that the special belongs to.
+  if (isSpecialSeason(episode)) {
+    return identifyByTitle(episode, normalize(seriesTitle(episode)), false);
   }
 
   return anime::kUnknownId;
