@@ -4,6 +4,8 @@
 
 - Akyuu installs AppStream metadata, so software centers such as GNOME Software and Discover show
   its description, links and releases.
+- Ctrl and + on the numeric keypad adds an episode in the anime list, as in v1. It zoomed the page
+  instead.
 
 ## 0.7.0
 
