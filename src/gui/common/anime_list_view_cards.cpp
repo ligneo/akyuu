@@ -54,7 +54,7 @@ ListViewCards::ListViewCards(QWidget* parent, AnimeListModel* model,
 
 bool ListViewCards::event(QEvent* event) {
   if (event->type() == QEvent::ShortcutOverride &&
-      ListViewBase::keepsShortcut(static_cast<QKeyEvent*>(event))) {
+      m_base->keepsShortcut(static_cast<QKeyEvent*>(event))) {
     event->accept();
     return true;
   }

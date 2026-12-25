@@ -271,7 +271,7 @@ void ListView::fitColumn(const int column, const QStringList& texts) {
 
 bool ListView::event(QEvent* event) {
   if (event->type() == QEvent::ShortcutOverride &&
-      ListViewBase::keepsShortcut(static_cast<QKeyEvent*>(event))) {
+      m_base->keepsShortcut(static_cast<QKeyEvent*>(event))) {
     event->accept();
     return true;
   }

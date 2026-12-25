@@ -199,7 +199,9 @@ bool ListViewBase::handleKeyPress(const QKeyEvent* event) {
   return false;
 }
 
-bool ListViewBase::keepsShortcut(const QKeyEvent* event) {
+bool ListViewBase::keepsShortcut(const QKeyEvent* event) const {
+  if (m_context != AnimeListContext::List) return false;
+
   // The keys on the numeric keypad come with a modifier of their own
   const auto modifiers = event->modifiers() & ~Qt::KeypadModifier;
   return modifiers == Qt::ControlModifier && event->key() == Qt::Key_Plus;

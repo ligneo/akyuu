@@ -52,8 +52,8 @@ public:
 
   bool handleKeyPress(const QKeyEvent* event);
   // Ctrl++ zooms the page, but on layouts that type + without Shift (German) it is v1's key for
-  // the next episode, which the list keeps
-  static bool keepsShortcut(const QKeyEvent* event);
+  // the next episode, which the anime list keeps. Search and Seasons have no episode to change.
+  bool keepsShortcut(const QKeyEvent* event) const;
 
 public slots:
   void filterByText(const QString& text);
