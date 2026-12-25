@@ -10,6 +10,15 @@
 - Enter opens the details of the selected anime in History, as in v1.
 - The log says when the settings could not be saved, as it did for the accounts.
 - `man akyuu` describes the command line options and where the data is kept.
+- A later part of a series is recognized as its own entry. `Shingeki no Kyojin S3 P2 - 03` was
+  counted for the first part of the season, and so were names with `Part 2`. `2nd Cour` and `Cour 2`
+  are read the same way.
+- A special such as `Hyouka - S00E01` is no longer counted as an episode of the series itself.
+- More release names are read right: `Ranma 1-2 2024 S03E12` was taken for episodes 1 to 12, and
+  `S06E32 [Episode 83]` for episodes 32 to 83. The title keeps its number in `Memories Off 3.5 - 04`.
+- A half episode such as `S01E11.5` or `Episode 11.5` is no longer counted as episode 11.
+- A file or torrent name with a closing bracket that has no opening one, such as
+  `[Group] Title] - 05`, no longer crashes Akyuu.
 
 ## 0.7.0
 
