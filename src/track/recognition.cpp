@@ -46,14 +46,8 @@ QString formatEpisodeRange(const std::pair<int, int>& range) {
   return QString::number(range.first);
 }
 
-// Entries of these types are series that can have specials, rather than specials themselves
-bool isSeries(const anime::Details& item) {
-  return item.type != anime::Type::Movie && item.type != anime::Type::Ova &&
-         item.type != anime::Type::Special;
-}
-
 int identifyByTitle(Episode& episode, const std::string& normalizedTitle,
-                    const bool allowSeries = true) {
+                    const std::vector<anime::Type>& types) {
   std::vector<Cache::Data::Match> matches;
 
   if (const auto data = cache()->find(normalizedTitle)) {
@@ -66,7 +60,7 @@ int identifyByTitle(Episode& episode, const std::string& normalizedTitle,
     const auto item = anime::db.item(match.id);
     if (!item) continue;
 
-    if (!allowSeries && isSeries(*item)) continue;
+    if (!types.empty() && !std::ranges::contains(types, item->type)) continue;
 
     if (!isValidEpisodeType(episode)) continue;
 
@@ -89,12 +83,6 @@ int identifyByTitle(Episode& episode, const std::string& normalizedTitle,
   }
 
   return anime::kUnknownId;
-}
-
-// Falling back to the bare title would match the first season instead, which is worse than not
-// recognizing the episode at all, because the list would be updated for the wrong entry.
-std::vector<std::string> titleCandidates(const Episode& episode) {
-  return {normalize(lookupTitle(episode))};
 }
 
 // A fractional episode number (e.g. `7.5`) almost always belongs to a recap or special that is
@@ -156,14 +144,9 @@ int identify(Episode& episode) {
 
   moveFractionalNumberToTitle(episode);
 
-  for (const auto& title : titleCandidates(episode)) {
-    if (const auto id = identifyByTitle(episode, title); id != anime::kUnknownId) return id;
-  }
-
-  // Films and OVAs are released among the specials with their own title as well (e.g.
-  // `Film Title S00E01`). A series of that title is only the one that the special belongs to.
-  if (isSpecialSeason(episode)) {
-    return identifyByTitle(episode, normalize(seriesTitle(episode)), false);
+  for (const auto& [title, types] : titleCandidates(episode)) {
+    const auto id = identifyByTitle(episode, normalize(title), types);
+    if (id != anime::kUnknownId) return id;
   }
 
   return anime::kUnknownId;

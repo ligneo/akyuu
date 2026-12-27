@@ -1,6 +1,7 @@
 /**
  * Akyuu
  * Copyright (C) 2010-2025, Eren Okka
+ * Copyright (C) 2026, cenky <cenkkgl@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -46,6 +47,8 @@ std::string normalize(std::string title) {
   replaceWholeWord(str, "episode", "");
   replaceWholeWord(str, "oad", "ova");
   replaceWholeWord(str, "oav", "ova");
+  replaceWholeWord(str, "tv special", "sp");
+  replaceWholeWord(str, "tvsp", "sp");
   replaceWholeWord(str, "specials", "sp");
   replaceWholeWord(str, "special", "sp");
   replaceWholeWord(str, "(tv)", "");

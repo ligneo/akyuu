@@ -35,6 +35,18 @@ Episode parse(const std::string& name) {
   return episode;
 }
 
+// The last title that is looked up, with the types that the entry can have
+std::string lastCandidate(const std::string& name) {
+  const auto candidate = track::recognition::titleCandidates(parse(name)).back();
+  auto text = candidate.title;
+  for (const auto type : candidate.types) {
+    if (type == anime::Type::Movie) text += " +movie";
+    if (type == anime::Type::Ova) text += " +ova";
+    if (type == anime::Type::Special) text += " +special";
+  }
+  return text;
+}
+
 void require(const std::string& title, const std::string& expected, const char* message) {
   if (title == expected) return;
   std::cerr << message << ": \"" << title << "\" instead of \"" << expected << "\"\n";
@@ -80,6 +92,35 @@ int main() {
           "Film Part 2", "a film of a later part should keep its part");
   require(lookupTitle(parse("[Group] Title - S01E02 [1080p].mkv")), "Title",
           "the first season should be looked up by the title");
+
+  // Specials of the first season are entries of their own as well.
+  require(lookupTitle(parse("[Group] Title Special [1080p].mkv")), "Title Special",
+          "a special should be looked up with its type");
+  require(lookupTitle(parse("[Group] Title - 05 [TV][1080p].mkv")), "Title",
+          "an episode tagged as TV should be looked up by the title");
+  require(lookupTitle(parse("Isekai de Cheat Skill wo Te ni Shita Ore wa, Genjitsu Sekai wo mo "
+                            "Musou Suru\uFF1A Level Up wa Jinsei wo Kaeta Special.mkv")),
+          "Isekai de Cheat Skill wo Te ni Shita Ore wa, Genjitsu Sekai wo mo Musou Suru\uFF1A "
+          "Level Up wa Jinsei wo Kaeta Special",
+          "a full-width colon should stay in the title");
+  require(lookupTitle(parse("[Group] Title (TV Special) [1080p].mkv")), "Title Special",
+          "a type should be found after TV");
+  require(lookupTitle(parse("Special A - 05.mkv")), "Special A",
+          "a type can be a part of the title");
+
+  require(lastCandidate("Title Special.mkv"), "Title +special",
+          "a special can be listed with the title of its series");
+  require(lastCandidate("[Group] Title - 01 (OVA) [1080p].mkv"), "Title +movie +ova +special",
+          "an OVA should not be counted as an episode of the series");
+  require(lastCandidate("[Group] Title OVA - 01 [1080p].mkv"), "Title +ova",
+          "an OVA should not be taken for a special with the title of the series");
+  require(lastCandidate("[Group] Title - 05 [ONA][1080p].mkv"), "Title", "an ONA can be a series");
+  require(lastCandidate("Special A - 05.mkv"), "Special A",
+          "a series with a type in its name is still a series");
+  require(lastCandidate("[Group] Title - S00E01 [1080p].mkv"), "Title +movie +ova +special",
+          "a special without a type should not be looked up as the series");
+  require(lastCandidate("[Group] Title S2 - 05 [1080p].mkv"), "Title Season 2",
+          "a later season should not fall back to the first one");
 
   // A redirection replaces the episode, which should not move it before the part.
   auto redirected = parse("[Group] Title Part 2 - 14 [1080p].mkv");

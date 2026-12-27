@@ -23,6 +23,9 @@
 #include <anitomy.hpp>
 #include <string>
 #include <string_view>
+#include <vector>
+
+#include "media/anime.hpp"
 
 namespace track {
 class Episode;
@@ -38,6 +41,14 @@ std::string seriesTitle(const Episode& episode);
 
 // The title that is looked up for an episode, with the season and the type of sequels appended
 std::string lookupTitle(const Episode& episode);
+
+struct TitleCandidate {
+  std::string title;
+  std::vector<anime::Type> types{};  // what the entry has to be, or empty for anything
+};
+
+// The titles that an episode can be listed as, in the order to look them up
+std::vector<TitleCandidate> titleCandidates(const Episode& episode);
 
 // Whether the episode is numbered among the specials of a series (e.g. `Title S00E02`)
 bool isSpecialSeason(const Episode& episode);
