@@ -350,11 +350,11 @@ void NowPlayingPage::openLink(const QUrl& url) {
   } else if (action == u"random"_s) {
     mainWindow()->ui()->actionPlayRandomAnime->trigger();
   } else if (action == u"search"_s) {
-    const auto episode = track::media::detection()->getCurrentEpisode();
-    mainWindow()->navigateTo(MainWindowPage::Search);
-    if (episode) {
-      mainWindow()->searchBox()->setText(
+    if (const auto episode = track::media::detection()->getCurrentEpisode()) {
+      mainWindow()->searchFor(
           QString::fromStdString(episode->element(anitomy::ElementKind::Title)));
+    } else {
+      mainWindow()->navigateTo(MainWindowPage::Search);
     }
   }
 }

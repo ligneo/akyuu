@@ -1042,10 +1042,7 @@ void MainWindow::initToolbar() {
         return;
       }
       const auto text = m_searchBox->text();
-      if (text.trimmed().isEmpty()) return;
-      navigateTo(MainWindowPage::Search);
-      m_searchBox->setText(text);
-      emit m_searchBox->returnPressed();
+      if (!text.trimmed().isEmpty()) searchFor(text);
     });
 
     // As in v1. Deleted as if typed, which `clear` is not, so that a search waiting for a pause in
@@ -1177,6 +1174,13 @@ void MainWindow::addNewFolder() {
   if (!directory.isEmpty()) {
     QMessageBox::information(this, "New Folder", directory);
   }
+}
+
+// Setting the text alone only filters what the search page already has, which can be nothing
+void MainWindow::searchFor(const QString& text) {
+  navigateTo(MainWindowPage::Search);
+  m_searchBox->setText(text);
+  emit m_searchBox->returnPressed();
 }
 
 void MainWindow::navigateTo(MainWindowPage page) {

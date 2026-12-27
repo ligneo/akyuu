@@ -338,8 +338,7 @@ void MediaMenu::removeFromList() const {
 
 void MediaMenu::search() const {
   const auto& item = m_items.front();
-  mainWindow()->navigateTo(MainWindowPage::Search);
-  mainWindow()->searchBox()->setText(QString::fromStdString(anime::preferredTitle(item)));
+  mainWindow()->searchFor(QString::fromStdString(anime::preferredTitle(item)));
 }
 
 void MediaMenu::searchAniDB() const {

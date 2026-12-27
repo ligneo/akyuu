@@ -92,6 +92,7 @@ public slots:
   void addNewFolder();
   void displayWindow();
   void navigateTo(MainWindowPage page);
+  void searchFor(const QString& text);
   void navigateToListStatus(anime::list::Status status);
   void updateTitle();
 
