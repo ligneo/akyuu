@@ -16,6 +16,17 @@
 - A special such as `Hyouka - S00E01` is no longer counted as an episode of the series itself.
 - More release names are read right: `Ranma 1-2 2024 S03E12` was taken for episodes 1 to 12, and
   `S06E32 [Episode 83]` for episodes 32 to 83. The title keeps its number in `Memories Off 3.5 - 04`.
+- A special, OVA or film of the first season is recognized by its type: `Title Special.mkv` finds
+  the special listed as `Title (TV Special)` on MyAnimeList, or as plain `Title` on AniList (#17).
+  `Title - 01 (OVA)` is no longer counted as the first episode of the series.
+- Search for this title in Now Playing, and Search in the menu of an anime, search the service. They
+  only filtered what the search page already had, which said that no items were found (#17).
+- Search finds a title that is written with other punctuation, such as the full-width colon that
+  file names have on Windows, and a title that ends with a type the service leaves out (#17).
+- On MyAnimeList, a search for a title longer than 64 characters finds it. The service turned it
+  down, and the page said that no items were found (#17).
+- An episode without a number or group, such as a special or a film, is sent to Discord without an
+  empty line (#17).
 - A half episode such as `S01E11.5` or `Episode 11.5` is no longer counted as episode 11.
 - A file or torrent name with a closing bracket that has no opening one, such as
   `[Group] Title] - 05`, no longer crashes Akyuu.
