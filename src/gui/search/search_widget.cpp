@@ -39,6 +39,7 @@
 #include "gui/utils/content_filter.hpp"
 #include "gui/utils/format.hpp"
 #include "gui/utils/theme.hpp"
+#include "gui/utils/title_filter.hpp"
 #include "media/anime.hpp"
 #include "media/anime_season.hpp"
 #include "sync/anilist/anilist.hpp"
@@ -278,8 +279,18 @@ SearchWidget::SearchWidget(QWidget* parent)
   for (auto* service : services) {
     connect(service, &services::Service::searchCompleted, this,
             [this](const services::SearchParams& params, const QList<int>& ids) {
-              if (params != currentSearchParams()) return;
+              const auto current = currentSearchParams();
+              auto withoutType = current;
+              withoutType.text = withoutEntryType(current.text);
+              if (params != current && params != withoutType) return;
+
               m_model->addIds(ids);
+
+              // A title copied from one service can end with a type that another one leaves out,
+              // which then finds nothing (e.g. `Title Special` on AniList).
+              if (params != withoutType && m_proxyModel->rowCount() == 0) {
+                services::search(withoutType);
+              }
             });
   }
 }

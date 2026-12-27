@@ -47,6 +47,9 @@ constexpr int kLibraryPageLimit = 1000;
 constexpr int kSearchPageLimit = 100;
 constexpr int kSeasonPageLimit = 500;
 
+// MyAnimeList answers "invalid q" to a longer text, and nothing would be found
+constexpr int kSearchTextLimit = 64;
+
 }  // namespace
 
 Service::Service() : services::Service{ServiceId::MyAnimeList} {
@@ -103,7 +106,7 @@ void Service::search(const SearchParams& params, const int offset) {
     query.addQueryItem(u"limit"_s, QString::number(kSeasonPageLimit));
   } else {
     path = u"/anime"_s;
-    query.addQueryItem(u"q"_s, params.text);
+    query.addQueryItem(u"q"_s, params.text.left(kSearchTextLimit));
     query.addQueryItem(u"limit"_s, QString::number(kSearchPageLimit));
   }
   query.addQueryItem(u"offset"_s, QString::number(offset));

@@ -142,13 +142,12 @@ void ListWidget::refreshTabs() {
 
   // While the list is filtered, the tabs count what matches, so that a title found under another
   // tab is not taken for one that is missing.
-  const auto& text = m_proxyModel->filters().text;
+  const auto& filter = m_proxyModel->filters().title;
   QMap<anime::list::Status, int> matches;
-  if (!text.isEmpty()) {
+  if (!filter.isEmpty()) {
     for (const auto& entry : anime::db.entries()) {
       if (entry.pending_delete) continue;
-      if (const auto item = anime::db.item(entry.anime_id);
-          item && AnimeListProxyModel::matchesText(*item, text)) {
+      if (const auto item = anime::db.item(entry.anime_id); item && filter.matches(*item)) {
         matches[entry.status] += 1;
       }
     }
@@ -158,9 +157,9 @@ void ListWidget::refreshTabs() {
     const auto status = m_tabs->tabData(i).value<anime::list::Status>();
     const auto item = navigation->findListStatusItem(status);
     const auto count =
-        !text.isEmpty() ? matches[status]
-        : item          ? item->data(0, static_cast<int>(NavigationItemDataRole::Counter)).toInt()
-                        : 0;
+        !filter.isEmpty() ? matches[status]
+        : item            ? item->data(0, static_cast<int>(NavigationItemDataRole::Counter)).toInt()
+                          : 0;
     if (auto counter = qobject_cast<QLabel*>(m_tabs->tabButton(i, QTabBar::RightSide))) {
       counter->setText(QString::number(count));
       counter->adjustSize();

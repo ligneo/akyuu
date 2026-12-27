@@ -23,6 +23,7 @@
 #include <QSortFilterProxyModel>
 #include <optional>
 
+#include "gui/utils/title_filter.hpp"
 #include "media/anime.hpp"
 
 namespace gui {
@@ -48,7 +49,7 @@ struct AnimeListProxyModelFilter {
   std::optional<int> type{};
   std::optional<int> status{};
   AnimeListStatusFilter listStatus{};
-  QString text{};
+  TitleFilter title{};
   // The adult title mode and the genre rules, see `ContentFilter`. The anime list leaves them out,
   // as everything there was added on purpose.
   bool content = false;
@@ -77,7 +78,6 @@ public:
   void setTextFilter(const QString& text);
   void setContentFilter(bool enabled);
   int contentHiddenCount() const;
-  static bool matchesText(const Anime& anime, const QStringView text);
 
   QVariant data(const QModelIndex& index, int role) const override;
 

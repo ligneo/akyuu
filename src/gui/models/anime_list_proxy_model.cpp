@@ -199,7 +199,7 @@ void AnimeListProxyModel::setListStatusFilter(AnimeListStatusFilter filter) {
 
 void AnimeListProxyModel::setTextFilter(const QString& text) {
   beginFilterChange();
-  m_filter.text = text;
+  m_filter.title = TitleFilter{text};
   endFilterChange(QSortFilterProxyModel::Direction::Rows);
 }
 
@@ -219,17 +219,6 @@ int AnimeListProxyModel::contentHiddenCount() const {
     if (acceptsRow(row, {}, false) && !acceptsRow(row, {}, true)) ++count;
   }
   return count;
-}
-
-bool AnimeListProxyModel::matchesText(const Anime& anime, const QStringView text) {
-  static const auto contains = [](const std::string& str, const QStringView view) {
-    return QString::fromStdString(str).contains(view, Qt::CaseInsensitive);
-  };
-
-  return contains(anime.titles.romaji, text) || contains(anime.titles.english, text) ||
-         contains(anime.titles.japanese, text) ||
-         std::ranges::any_of(anime.titles.synonyms,
-                             [text](const std::string& str) { return contains(str, text); });
 }
 
 bool AnimeListProxyModel::filterAcceptsRow(int row, const QModelIndex& parent) const {
@@ -280,7 +269,7 @@ bool AnimeListProxyModel::acceptsRow(int row, const QModelIndex& parent, const b
   if (content && !contentFilter().accepts(*anime)) return false;
 
   // Titles
-  if (!m_filter.text.isEmpty() && !matchesText(*anime, m_filter.text)) return false;
+  if (!m_filter.title.isEmpty() && !m_filter.title.matches(*anime)) return false;
 
   return true;
 }

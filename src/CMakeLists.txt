@@ -320,6 +320,16 @@ if (AKYUU_BUILD_TESTS AND BUILD_TESTING)
 	target_include_directories(akyuu-recognition-title-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 	target_link_libraries(akyuu-recognition-title-tests PRIVATE Qt6::Core anitomy nstd)
 	add_test(NAME recognition-title COMMAND akyuu-recognition-title-tests)
+	add_executable(akyuu-title-filter-tests
+		${CMAKE_SOURCE_DIR}/tests/title_filter.cpp
+		gui/utils/title_filter.cpp
+		track/recognition_normalize.cpp
+		base/string.cpp
+	)
+	set_target_properties(akyuu-title-filter-tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests)
+	target_include_directories(akyuu-title-filter-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+	target_link_libraries(akyuu-title-filter-tests PRIVATE Qt6::Core nstd utf8proc)
+	add_test(NAME title-filter COMMAND akyuu-title-filter-tests)
 	add_executable(akyuu-html-tags-tests
 		${CMAKE_SOURCE_DIR}/tests/html_tags.cpp
 		base/string.cpp

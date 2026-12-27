@@ -152,6 +152,8 @@ target_sources(akyuu-gui PRIVATE
 	utils/svg_icon_engine.hpp
 	utils/theme.cpp
 	utils/theme.hpp
+	utils/title_filter.cpp
+	utils/title_filter.hpp
 	utils/tray_icon.cpp
 	utils/tray_icon.hpp
 	utils/widgets.cpp
