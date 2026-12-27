@@ -237,7 +237,8 @@ void Discord::updatePresence(QString details, QString state, const QString& larg
   activity[u"type"_s] = 3;
   activity[u"status_display_type"_s] = 2;
   activity[u"details"_s] = details;
-  activity[u"state"_s] = state;
+  // A special or a film has no episode number to show, and Discord may turn down an empty line
+  if (!state.isEmpty()) activity[u"state"_s] = state;
   activity[u"assets"_s] = assets;
 
   if (akyuu::settings.discordTimeEnabled()) {
