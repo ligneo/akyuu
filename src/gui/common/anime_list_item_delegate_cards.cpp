@@ -26,6 +26,7 @@
 #include <algorithm>
 
 #include "base/string.hpp"
+#include "gui/common/episode_buttons.hpp"
 #include "gui/models/anime_list_model.hpp"
 #include "gui/utils/content_filter.hpp"
 #include "gui/utils/format.hpp"
@@ -50,6 +51,17 @@ ListItemDelegateCards::ListItemDelegateCards(QObject* parent) : QStyledItemDeleg
 
 void ListItemDelegateCards::setContentFilter(const bool enabled) {
   m_contentFilter = enabled;
+}
+
+void ListItemDelegateCards::setEpisodeButtons(const EpisodeButtons* buttons) {
+  m_episodeButtons = buttons;
+}
+
+QRect ListItemDelegateCards::progressBarRect(QRect card, const QWidget* widget) {
+  if (card.isEmpty()) return {};
+  card.setWidth(zoomed(posterWidth, widget));
+  card.setTop(card.bottom() - zoomed(28, widget));
+  return card.adjusted(4, 4, -4, -4);
 }
 
 void ListItemDelegateCards::paint(QPainter* painter, const QStyleOptionViewItem& option,
@@ -149,11 +161,9 @@ void ListItemDelegateCards::paint(QPainter* painter, const QStyleOptionViewItem&
 
   if (entry) {
     auto progressOptions = opt;
-    progressOptions.rect = rect;
-    progressOptions.rect.setWidth(px(posterWidth));
-    progressOptions.rect.setTop(progressOptions.rect.bottom() - px(28));
-    progressOptions.rect.adjust(4, 4, -4, -4);
+    progressOptions.rect = progressBarRect(rect, option.widget);
     paintProgressBar(painter, progressOptions, item, entry);
+    if (m_episodeButtons) m_episodeButtons->paint(painter, progressOptions, index);
   }
 
   rect.adjust(px(posterWidth), 0, 0, 0);

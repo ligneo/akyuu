@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The progress bar has - and + buttons for the watched episodes, as in v1. They show on the anime
+  under the pointer or the selected one, in the list and on the cards (#18).
 - Akyuu installs AppStream metadata, so software centers such as GNOME Software and Discover show
   its description, links and releases.
 - Ctrl and + on the numeric keypad adds an episode in the anime list, as in v1. It zoomed the page

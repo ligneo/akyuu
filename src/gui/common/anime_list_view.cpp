@@ -94,7 +94,13 @@ ListView::ListView(QWidget* parent, AnimeListModel* model, AnimeListProxyModel* 
   setFrameShape(QFrame::Shape::NoFrame);
 
   setAlternatingRowColors(true);
-  setItemDelegate(new ListItemDelegate(this));
+
+  const auto delegate = new ListItemDelegate(this);
+  delegate->setEpisodeButtons(m_base->createEpisodeButtons([this](const QModelIndex& index) {
+    const auto cell = visualRect(index.siblingAtColumn(AnimeListModel::COLUMN_PROGRESS));
+    return ListItemDelegate::progressBarRect(cell, index, this);
+  }));
+  setItemDelegate(delegate);
 
   setAllColumnsShowFocus(true);
   setExpandsOnDoubleClick(false);

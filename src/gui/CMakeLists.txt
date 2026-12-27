@@ -23,6 +23,10 @@ target_sources(akyuu-gui PRIVATE
 	common/combobox.hpp
 	common/content_rules_widget.cpp
 	common/content_rules_widget.hpp
+	common/episode_button_layout.cpp
+	common/episode_button_layout.hpp
+	common/episode_buttons.cpp
+	common/episode_buttons.hpp
 	common/page_widget.cpp
 	common/page_widget.hpp
 	common/poster_widget.cpp

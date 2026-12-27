@@ -392,6 +392,14 @@ if (AKYUU_BUILD_TESTS AND BUILD_TESTING)
 	set_target_properties(akyuu-progress-ratio-tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests)
 	target_include_directories(akyuu-progress-ratio-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 	add_test(NAME progress-ratio COMMAND akyuu-progress-ratio-tests)
+	add_executable(akyuu-episode-buttons-tests
+		${CMAKE_SOURCE_DIR}/tests/episode_buttons.cpp
+		gui/common/episode_button_layout.cpp
+	)
+	set_target_properties(akyuu-episode-buttons-tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests)
+	target_include_directories(akyuu-episode-buttons-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+	target_link_libraries(akyuu-episode-buttons-tests PRIVATE Qt6::Core)
+	add_test(NAME episode-buttons COMMAND akyuu-episode-buttons-tests)
 	add_executable(akyuu-deployment-tests ${CMAKE_SOURCE_DIR}/tests/deployment.cpp)
 	set_target_properties(akyuu-deployment-tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests)
 	target_link_libraries(akyuu-deployment-tests PRIVATE Qt6::Gui Qt6::Network Qt6::Sql Qt6::Svg)

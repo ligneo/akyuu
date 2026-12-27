@@ -23,6 +23,8 @@
 
 namespace gui {
 
+class EpisodeButtons;
+
 class ListItemDelegate final : public QStyledItemDelegate {
   Q_OBJECT
   Q_DISABLE_COPY_MOVE(ListItemDelegate)
@@ -30,6 +32,10 @@ class ListItemDelegate final : public QStyledItemDelegate {
 public:
   ListItemDelegate(QObject* parent);
   ~ListItemDelegate() = default;
+
+  void setEpisodeButtons(const EpisodeButtons* buttons);
+  // The progress bar in the cell of `index`, which has the rectangle `cell`
+  static QRect progressBarRect(QRect cell, const QModelIndex& index, const QWidget* widget);
 
   void setEditorData(QWidget* editor, const QModelIndex& index) const override;
   QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option,
@@ -45,6 +51,9 @@ public slots:
                     const QModelIndex& index) const override;
   void updateEditorGeometry(QWidget* editor, const QStyleOptionViewItem& option,
                             const QModelIndex& index) const override;
+
+private:
+  const EpisodeButtons* m_episodeButtons = nullptr;
 };
 
 }  // namespace gui

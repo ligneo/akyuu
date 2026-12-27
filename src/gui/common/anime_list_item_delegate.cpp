@@ -22,6 +22,7 @@
 #include <QComboBox>
 #include <QPainter>
 
+#include "gui/common/episode_buttons.hpp"
 #include "gui/models/anime_list_model.hpp"
 #include "gui/utils/page_zoom.hpp"
 #include "gui/utils/painter_state_saver.hpp"
@@ -76,6 +77,17 @@ void paintGroupHeader(QPainter* painter, const QStyleOptionViewItem& option,
 }  // namespace
 
 ListItemDelegate::ListItemDelegate(QObject* parent) : QStyledItemDelegate(parent) {}
+
+void ListItemDelegate::setEpisodeButtons(const EpisodeButtons* buttons) {
+  m_episodeButtons = buttons;
+}
+
+QRect ListItemDelegate::progressBarRect(QRect cell, const QModelIndex& index,
+                                        const QWidget* widget) {
+  if (cell.isEmpty()) return {};
+  if (startsGroup(index)) cell.adjust(0, zoomed(kGroupHeaderHeight, widget), 0, 0);
+  return cell.adjusted(4, 3, -4, -3);
+}
 
 void ListItemDelegate::setEditorData(QWidget* editor, const QModelIndex& index) const {
   const auto entry =
@@ -136,8 +148,9 @@ void ListItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
       const auto entry =
           index.data(static_cast<int>(AnimeListItemDataRole::ListEntry)).value<const ListEntry*>();
       QStyleOptionViewItem progressOption = opt;
-      progressOption.rect.adjust(4, 3, -4, -3);
+      progressOption.rect = progressBarRect(option.rect, index, option.widget);
       paintProgressBar(painter, progressOption, anime, entry, /*textOutside=*/false);
+      if (m_episodeButtons) m_episodeButtons->paint(painter, progressOption, index);
       return;
     }
   }

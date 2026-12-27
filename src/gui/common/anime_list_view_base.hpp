@@ -22,6 +22,7 @@
 #include <QAbstractItemView>
 #include <QObject>
 #include <QTreeWidget>
+#include <functional>
 #include <string>
 
 #include "gui/common/anime_list_context.hpp"
@@ -30,6 +31,7 @@ namespace gui {
 
 class AnimeListModel;
 class AnimeListProxyModel;
+class EpisodeButtons;
 class MediaMenu;
 
 enum class ListViewMode {
@@ -49,6 +51,9 @@ public:
   AnimeListContext context() const {
     return m_context;
   }
+
+  // Only the anime list has them; for the other pages this returns nothing
+  EpisodeButtons* createEpisodeButtons(std::function<QRect(const QModelIndex&)> barRect);
 
   bool handleKeyPress(const QKeyEvent* event);
   // Ctrl++ zooms the page, but on layouts that type + without Shift (German) it is v1's key for

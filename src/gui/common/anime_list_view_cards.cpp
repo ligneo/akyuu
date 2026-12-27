@@ -40,6 +40,9 @@ ListViewCards::ListViewCards(QWidget* parent, AnimeListModel* model,
 
   const auto delegate = new ListItemDelegateCards(this);
   delegate->setContentFilter(context == AnimeListContext::Search);
+  delegate->setEpisodeButtons(m_base->createEpisodeButtons([this](const QModelIndex& index) {
+    return ListItemDelegateCards::progressBarRect(visualRect(index), this);
+  }));
   setItemDelegate(delegate);
 
   connect(&contentFilter(), &ContentFilter::changed, viewport(), qOverload<>(&QWidget::update));

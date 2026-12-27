@@ -27,6 +27,8 @@
 
 namespace gui {
 
+class EpisodeButtons;
+
 class ListItemDelegateCards final : public QStyledItemDelegate {
   Q_OBJECT
   Q_DISABLE_COPY_MOVE(ListItemDelegateCards)
@@ -43,6 +45,10 @@ public:
   // Seasons and Search follow the adult title mode; the anime list shows its covers as they are
   void setContentFilter(bool enabled);
 
+  void setEpisodeButtons(const EpisodeButtons* buttons);
+  // The progress bar on the poster of a card that has the rectangle `card`
+  static QRect progressBarRect(QRect card, const QWidget* widget);
+
 protected:
   void initStyleOption(QStyleOptionViewItem* option, const QModelIndex& index) const override;
 
@@ -51,6 +57,7 @@ private:
   void advanceSpinner();
 
   bool m_contentFilter = false;
+  const EpisodeButtons* m_episodeButtons = nullptr;
   QPixmap m_spinnerPixmap;
   qreal m_angle = 0.0;
   mutable QTimer m_timerSpinner;

@@ -26,8 +26,10 @@
 #include <QTreeView>
 #include <QUrl>
 #include <memory>
+#include <utility>
 
 #include "akyuu/settings.hpp"
+#include "gui/common/episode_buttons.hpp"
 #include "gui/main/main_window.hpp"
 #include "gui/main/navigation_item_delegate.hpp"
 #include "gui/main/navigation_widget.hpp"
@@ -69,6 +71,15 @@ ListViewBase::ListViewBase(QAbstractItemView* view, AnimeListModel* model,
 
   connect(m_view->selectionModel(), &QItemSelectionModel::selectionChanged, this,
           &ListViewBase::updateSelectionStatus);
+}
+
+EpisodeButtons* ListViewBase::createEpisodeButtons(
+    std::function<QRect(const QModelIndex&)> barRect) {
+  if (m_context != AnimeListContext::List) return nullptr;
+
+  const auto buttons = new EpisodeButtons(m_view, std::move(barRect));
+  connect(buttons, &EpisodeButtons::clicked, this, &ListViewBase::changeEpisode);
+  return buttons;
 }
 
 void ListViewBase::filterByText(const QString& text) {
