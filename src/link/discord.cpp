@@ -40,7 +40,14 @@ namespace {
 enum Opcode {
   Handshake = 0,
   Frame = 1,
+  Ping = 3,
+  Pong = 4,
 };
+
+// Discord turns down a whole activity for a text of one character, such as the title "K"
+bool isShown(const QString& text) {
+  return text.trimmed().size() >= 2;
+}
 
 // Discord listens on one of ten sockets, in the runtime directory or one of the sandbox folders
 // a Flatpak or Snap install uses.
@@ -160,7 +167,12 @@ void Discord::readFrames() {
     socket_.skip(8);
     const auto message = QJsonDocument::fromJson(socket_.read(length)).object();
 
-    // Anything but a frame is Discord closing the connection with an error
+    if (opcode == Opcode::Ping) {
+      send(Opcode::Pong, message);
+      continue;
+    }
+
+    // Anything else but a frame is Discord closing the connection with an error
     if (opcode != Opcode::Frame) {
       socket_.abort();
       return;
@@ -226,19 +238,21 @@ void Discord::updatePresence(QString details, QString state, const QString& larg
 
   QJsonObject assets;
   assets[u"large_image"_s] = largeImage.isEmpty() ? u"default"_s : largeImage;
-  assets[u"large_text"_s] = details;
+  if (isShown(details)) assets[u"large_text"_s] = details;
   assets[u"small_image"_s] = services::serviceSlug(service);
-  assets[u"small_text"_s] = smallText;
+  if (isShown(smallText)) assets[u"small_text"_s] = smallText;
 
   // Type 3 is Watching. `name` heads the activity card in place of the application name, and
   // status display type 2 puts `details` under the user's name in the member list.
   QJsonObject activity;
-  activity[u"name"_s] = details;
   activity[u"type"_s] = 3;
-  activity[u"status_display_type"_s] = 2;
-  activity[u"details"_s] = details;
-  // A special or a film has no episode number to show, and Discord may turn down an empty line
-  if (!state.isEmpty()) activity[u"state"_s] = state;
+  if (isShown(details)) {
+    activity[u"name"_s] = details;
+    activity[u"status_display_type"_s] = 2;
+    activity[u"details"_s] = details;
+  }
+  // A special or a film has no episode number to show
+  if (isShown(state)) activity[u"state"_s] = state;
   activity[u"assets"_s] = assets;
 
   if (akyuu::settings.discordTimeEnabled()) {

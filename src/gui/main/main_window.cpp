@@ -412,6 +412,14 @@ void MainWindow::initNowPlaying() {
 
   connect(track::media::detection(), &track::media::Detection::currentEpisodeChanged, this,
           &MainWindow::shareEpisode);
+
+  // The anime being watched can turn out to be private when the list arrives
+  connect(&anime::db, &anime::Database::entryUpdated, this, [](const int id) {
+    const auto entry = anime::db.entry(id);
+    if (!entry || !entry->is_private) return;
+    const auto episode = track::media::detection()->getCurrentEpisode();
+    if (episode && episode->animeId() == id) share::discord()->clearPresence();
+  });
 }
 
 void MainWindow::shareEpisode(const std::optional<track::Episode>& episode) const {
