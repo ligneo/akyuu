@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Happy new year!
+
 - There are - and + buttons for the watched episodes at the two ends of the progress bar, as in v1.
   They show on the anime under the pointer or the selected one, in the list and on the cards (#18).
 - The anime list is kept whole on this computer with a MyAnimeList account. Only one anime of it was,
