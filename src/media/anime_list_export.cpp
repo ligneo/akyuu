@@ -34,6 +34,8 @@
 #include "media/anime.hpp"
 #include "media/anime_db.hpp"
 #include "media/anime_list.hpp"
+#include "media/anime_list_utils.hpp"
+#include "media/anime_utils.hpp"
 #include "sync/myanimelist/myanimelist_utils.hpp"
 #include "sync/queue.hpp"
 
@@ -43,12 +45,13 @@ bool exportAsMarkdown(const std::string& path) {
   std::map<anime::list::Status, std::vector<std::string>> status_lists;
 
   for (const auto& entry : anime::db.entries()) {
+    if (!isInList(&entry)) continue;  // removed here, but not yet on the service
     // An entry whose anime is not in the database has nothing to write
     const auto item = anime::db.item(entry.anime_id);
     if (!item) continue;
     const auto total = item->episode_count > 0 ? std::to_string(item->episode_count) : "?";
     const auto line =
-        std::format("{} ({}/{})", item->titles.romaji, entry.watched_episodes, total);
+        std::format("{} ({}/{})", anime::preferredTitle(*item), entry.watched_episodes, total);
     status_lists[entry.status].push_back(line);
   }
 
@@ -124,12 +127,15 @@ bool exportAsXml(const std::string& path, const QMap<int, int>* malIds, int* ski
   xml.writeStartElement("myanimelist");
 
   QList<std::pair<anime::list::Entry, int>> exported;
+  int inList = 0;
   for (const auto& entry : anime::db.entries()) {
+    if (!isInList(&entry)) continue;
+    ++inList;
     if (!anime::db.item(entry.anime_id)) continue;
     const int id = malIds ? malIds->value(entry.anime_id, 0) : entry.anime_id;
     if (id > 0) exported.append({entry, id});
   }
-  if (skipped) *skipped = static_cast<int>(anime::db.entries().count() - exported.size());
+  if (skipped) *skipped = inList - static_cast<int>(exported.size());
 
   std::map<anime::list::Status, int> status_counts;
   for (const auto& [entry, id] : exported) {

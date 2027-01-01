@@ -1373,7 +1373,8 @@ void ProfileWidget::refreshActivity() {
   {
     const auto year = static_cast<unsigned>(today.year());
     const auto completed = std::ranges::count_if(entries, [year](const anime::list::Entry& entry) {
-      return entry.status == anime::list::Status::Completed && entry.date_completed.year() == year;
+      return !entry.pending_delete && entry.status == anime::list::Status::Completed &&
+             entry.date_completed.year() == year;
     });
     m_completedYear->setText(tileValue(static_cast<int>(completed)));
   }
@@ -1412,8 +1413,8 @@ void ProfileWidget::refreshActivity() {
     std::vector<const anime::Details*> airing;
     for (const auto& entry : entries) {
       // Planning too, since a show that airs now is the one to start before it piles up
-      if (entry.status != anime::list::Status::Watching &&
-          entry.status != anime::list::Status::PlanToWatch) {
+      if (entry.pending_delete || (entry.status != anime::list::Status::Watching &&
+                                   entry.status != anime::list::Status::PlanToWatch)) {
         continue;
       }
       const auto anime = anime::db.item(entry.anime_id);
@@ -1480,8 +1481,8 @@ void ProfileWidget::refreshActivity() {
   {
     std::vector<const anime::Details*> upcoming;
     for (const auto& entry : entries) {
-      if (entry.status != anime::list::Status::Watching &&
-          entry.status != anime::list::Status::PlanToWatch) {
+      if (entry.pending_delete || (entry.status != anime::list::Status::Watching &&
+                                   entry.status != anime::list::Status::PlanToWatch)) {
         continue;
       }
       const auto anime = anime::db.item(entry.anime_id);

@@ -385,7 +385,7 @@ void MainWindow::initNavigation() {
   m_navigationController = new NavigationController(this);
 
   const bool hasWatching = std::ranges::any_of(anime::db.entries(), [](const auto& entry) {
-    return entry.status == anime::list::Status::Watching;
+    return !entry.pending_delete && entry.status == anime::list::Status::Watching;
   });
   if (hasWatching) {
     navigateToListStatus(anime::list::Status::Watching);

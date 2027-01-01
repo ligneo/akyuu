@@ -45,6 +45,7 @@ Statistics computeStatistics() {
   std::vector<int> scores;
 
   for (const auto& entry : db.entries()) {
+    if (!list::isInList(&entry)) continue;  // removed here, but not yet on the service
     const auto item = db.item(entry.anime_id);
     if (!item) continue;
 
