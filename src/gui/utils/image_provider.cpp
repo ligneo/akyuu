@@ -232,7 +232,7 @@ QString ImageProvider::userImageFileName(const QString& url) const {
 QString ImageProvider::cachePath() const {
   const auto path = QString::fromStdString(akyuu::get_data_path());
   const auto service = services::serviceSlug(services::currentServiceId());
-  return u"%1/cache/%2/media"_s.arg(path).arg(service);
+  return u"%1/cache/%2/media"_s.arg(path, service);
 }
 
 void ImageProvider::clearCache() {
@@ -249,7 +249,7 @@ QString ImageProvider::fileName(const int id) const {
     }
   }
 
-  return u"%1/%2.%3"_s.arg(cachePath()).arg(id).arg(extension);
+  return u"%1/%2.%3"_s.arg(cachePath(), QString::number(id), extension);
 }
 
 bool ImageProvider::isStale(const int id) const {

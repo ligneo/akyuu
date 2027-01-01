@@ -371,7 +371,7 @@ void Aggregator::download(const FeedItem& item) {
     return;
   }
 
-  const auto path = u"%1/%2.torrent"_s.arg(directory).arg(sanitizedFileName(title));
+  const auto path = u"%1/%2.torrent"_s.arg(directory, sanitizedFileName(title));
 
   QNetworkRequest request{QUrl{link}};
   request.setHeaders(akyuu::NetworkAccessManager::commonHeaders());
@@ -385,7 +385,7 @@ void Aggregator::download(const FeedItem& item) {
         handOff(magnet);
         return;
       }
-      emit errorOccurred(tr("Could not download \"%1\": %2").arg(title).arg(reply.errorString()));
+      emit errorOccurred(tr("Could not download \"%1\": %2").arg(title, reply.errorString()));
       return;
     }
 

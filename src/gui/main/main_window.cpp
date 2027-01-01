@@ -729,8 +729,8 @@ void MainWindow::exportList(const ExportFormat format) {
                         .arg(markdown ? u"md"_s : u"xml"_s);
   const auto filter = markdown ? tr("Markdown (*.md)") : tr("MyAnimeList XML (*.xml)");
 
-  const auto path = QFileDialog::getSaveFileName(
-      this, tr("Select Export Location"), u"%1/%2"_s.arg(QDir::homePath()).arg(name), filter);
+  const auto path = QFileDialog::getSaveFileName(this, tr("Select Export Location"),
+                                                 u"%1/%2"_s.arg(QDir::homePath(), name), filter);
 
   if (path.isEmpty()) return;
 

@@ -130,7 +130,8 @@ void HistoryWidget::removeItem(const QModelIndex& index) const {
   const auto title = item ? QString::fromStdString(anime::preferredTitle(*item)) : tr("Unknown");
 
   if (confirm(nullptr, tr("Do you want to remove this entry from history?"),
-              tr("%1 - Episode %2").arg(title).arg(historyItem->episode), tr("Remove"))) {
+              tr("%1 - Episode %2").arg(title, QString::number(historyItem->episode)),
+              tr("Remove"))) {
     anime::history.remove(historyItem->id);
   }
 }
