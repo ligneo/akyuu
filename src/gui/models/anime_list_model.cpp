@@ -183,7 +183,7 @@ QString titleTooltip(const Anime& item) {
 
   // A table keeps the poster and the text side by side without relying on flexbox, which Qt's
   // rich text engine does not have.
-  return u"<table><tr><td>%1</td><td valign='top'>%2</td></tr></table>"_s.arg(poster).arg(text);
+  return u"<table><tr><td>%1</td><td valign='top'>%2</td></tr></table>"_s.arg(poster, text);
 }
 
 }  // namespace
@@ -350,7 +350,7 @@ QVariant AnimeListModel::data(const QModelIndex& index, int role) const {
           if (anime->episode_length < 1) return disabledTextColor;
           break;
         case COLUMN_SEASON:
-          if (!anime->date_started) return disabledTextColor;
+          if (!anime->date_started.year()) return disabledTextColor;
           break;
         case COLUMN_TYPE:
           if (anime->type == anime::Type::Unknown) return disabledTextColor;
@@ -359,10 +359,10 @@ QVariant AnimeListModel::data(const QModelIndex& index, int role) const {
           if (entry && !entry->score) return disabledTextColor;
           break;
         case COLUMN_STARTED:
-          if (entry && !entry->date_started) return disabledTextColor;
+          if (entry && !entry->date_started.year()) return disabledTextColor;
           break;
         case COLUMN_COMPLETED:
-          if (entry && !entry->date_completed) return disabledTextColor;
+          if (entry && !entry->date_completed.year()) return disabledTextColor;
           break;
         case COLUMN_LAST_UPDATED:
           if (entry && !entry->last_updated) return disabledTextColor;
