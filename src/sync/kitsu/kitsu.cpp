@@ -67,13 +67,11 @@ Service* Service::instance() {
 ////////////////////////////////////////////////////////////////////////////////
 
 void Service::fetchAnime(const int id) {
-  const QUrlQuery query{{
+  QUrlQuery query{{
       {"include", "categories,animeProductions,animeProductions.producer"},
       {"fields[anime]", animeFields()},
-      {"fields[animeProductions]", "producer"},
-      {"fields[categories]", "title"},
-      {"fields[producers]", "name"},
   }};
+  addCategoryAndProducerFields(query);
 
   const auto callback = [this, id](QRestReply& reply) {
     if (isError(reply)) {
@@ -114,15 +112,16 @@ void Service::fetchListEntries(const int offset, QSet<int> fetchedIds) {
     return;
   }
 
-  const QUrlQuery query{{
+  QUrlQuery query{{
       {"filter[user_id]", QString::fromStdString(akyuu::accounts.kitsuUserId())},
       {"filter[kind]", "anime"},
-      {"include", "anime"},
+      {"include", "anime,anime.categories,anime.animeProductions,anime.animeProductions.producer"},
       {"page[offset]", QString::number(offset)},
       {"page[limit]", QString::number(kLibraryPageLimit)},
       {"fields[anime]", animeFields(true)},
       {"fields[libraryEntries]", libraryEntryFields()},
   }};
+  addCategoryAndProducerFields(query);
 
   const auto callback = [this, offset, fetchedIds](QRestReply& reply) mutable {
     if (isError(reply)) {
@@ -142,9 +141,15 @@ void Service::fetchListEntries(const int offset, QSet<int> fetchedIds) {
 
     const auto root = json->object();
 
+    const auto includedArray = root["included"].toArray();
+    const IncludedResources included{includedArray};
+
     QList<Anime> items;
-    for (const auto& value : root["included"].toArray()) {
-      if (const auto item = parseAnime(value)) {
+    for (const auto& value : includedArray) {
+      if (value.toObject()["type"].toString() != u"anime") continue;
+      if (auto item = parseAnime(value, included.categoriesAndProducers(value))) {
+        // The list comes without the synopses, which are fetched with the details of an anime
+        if (const auto known = anime::db.item(item->id)) item->synopsis = known->synopsis;
         items.append(*item);
       }
     }
@@ -195,7 +200,9 @@ void Service::search(const SearchParams& params, const int offset) {
   }
   query.addQueryItem(u"page[offset]"_s, QString::number(offset));
   query.addQueryItem(u"page[limit]"_s, QString::number(kSearchPageLimit));
+  query.addQueryItem(u"include"_s, u"categories,animeProductions,animeProductions.producer"_s);
   query.addQueryItem(u"fields[anime]"_s, animeFields());
+  addCategoryAndProducerFields(query);
 
   const auto callback = [this, params, offset](QRestReply& reply) {
     if (isError(reply)) {
@@ -214,9 +221,11 @@ void Service::search(const SearchParams& params, const int offset) {
 
     const auto root = json->object();
 
+    const IncludedResources included{root["included"].toArray()};
+
     QList<int> ids;
     for (const auto& value : root["data"].toArray()) {
-      if (const auto item = parseAnime(value)) {
+      if (const auto item = parseAnime(value, included.categoriesAndProducers(value))) {
         anime::db.updateItem(*item);
         ids.append(item->id);
       }

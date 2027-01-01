@@ -72,6 +72,8 @@ Happy new year!
 - An anime that was removed from the list is left out of the exported list, the statistics and the
   profile right away. It stayed in them until the service had removed it too.
 - The Markdown export uses the title language of the settings.
+- Synchronizing with Kitsu no longer removes the genres, producers and synopsis of the anime in the
+  list. The genres of search results and seasons are there as well.
 - Signing in to Kitsu works with only the e-mail address and the password, as after an import from
   v1, and a new account no longer uses the token of the previous one.
 - An anime with a title of one character, such as K, shows in Discord, without that title. Discord

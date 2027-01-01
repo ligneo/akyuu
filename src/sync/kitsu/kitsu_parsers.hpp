@@ -19,7 +19,9 @@
 
 #pragma once
 
+#include <QHash>
 #include <QJsonArray>
+#include <QJsonObject>
 #include <QString>
 #include <optional>
 
@@ -49,6 +51,20 @@ QString fromListDate(const QString& value);
 std::time_t parseListLastUpdated(const QString& value);
 anime::list::Status parseListStatus(const QString& value);
 QString fromListStatus(const anime::list::Status value);
+
+// The resources that come with a list of anime, where nothing but the relationships of an anime
+// says which ones are its own
+class IncludedResources {
+public:
+  explicit IncludedResources(const QJsonArray& included);
+
+  QJsonArray categoriesAndProducers(const QJsonValue& anime) const;
+
+private:
+  QList<QJsonObject> related(const QJsonValue& resource, const QString& relationship) const;
+
+  QHash<QString, QJsonObject> resources_;
+};
 
 std::optional<anime::Details> parseAnime(const QJsonValue& data, const QJsonArray& included = {});
 std::optional<anime::list::Entry> parseListEntry(const QJsonValue& json, const int animeId);

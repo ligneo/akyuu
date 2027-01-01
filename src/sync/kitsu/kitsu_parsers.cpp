@@ -24,8 +24,10 @@
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QMap>
+#include <QSet>
 
 #include "base/chrono.hpp"
+#include "base/string.hpp"
 #include "media/anime.hpp"
 #include "media/anime_list.hpp"
 #include "sync/kitsu/kitsu_ratings.hpp"
@@ -37,6 +39,10 @@ namespace {
 
 FuzzyDate parseDate(const QString& value) {
   return value.size() >= 10 ? FuzzyDate(value.first(10).toStdString()) : FuzzyDate{};
+}
+
+QString resourceKey(const QJsonValue& resource) {
+  return resource["type"].toString() + u':' + resource["id"].toString();
 }
 
 }  // namespace
@@ -126,6 +132,47 @@ QString fromListStatus(const anime::list::Status value) {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
+
+IncludedResources::IncludedResources(const QJsonArray& included) {
+  for (const auto& value : included) {
+    const auto resource = value.toObject();
+    resources_.insert(resourceKey(resource), resource);
+  }
+}
+
+QJsonArray IncludedResources::categoriesAndProducers(const QJsonValue& anime) const {
+  QJsonArray resources;
+
+  for (const auto& category : related(anime, u"categories"_s)) {
+    resources.append(category);
+  }
+
+  QSet<QString> producers;  // one can have several roles
+  for (const auto& production : related(anime, u"animeProductions"_s)) {
+    for (const auto& producer : related(production, u"producer"_s)) {
+      const auto key = resourceKey(producer);
+      if (producers.contains(key)) continue;
+      producers.insert(key);
+      resources.append(producer);
+    }
+  }
+
+  return resources;
+}
+
+QList<QJsonObject> IncludedResources::related(const QJsonValue& resource,
+                                              const QString& relationship) const {
+  const auto data = resource["relationships"][relationship]["data"];
+  const auto identifiers = data.isArray() ? data.toArray() : QJsonArray{data};
+
+  QList<QJsonObject> resources;
+  for (const auto& identifier : identifiers) {
+    const auto it = resources_.constFind(resourceKey(identifier));
+    if (it != resources_.constEnd()) resources.append(*it);
+  }
+
+  return resources;
+}
 
 std::optional<anime::Details> parseAnime(const QJsonValue& data, const QJsonArray& included) {
   const int id = data["id"].toVariant().toInt();

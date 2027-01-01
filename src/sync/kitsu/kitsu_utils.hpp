@@ -52,6 +52,7 @@ std::optional<int> pagingOffset(const QJsonObject& links, const QString& key);
 // Sparse fieldsets
 // https://jsonapi.org/format/#fetching-sparse-fieldsets
 QString animeFields(const bool minimal = false);
+void addCategoryAndProducerFields(QUrlQuery& query);
 QString libraryEntryFields();
 QString userFields();
 

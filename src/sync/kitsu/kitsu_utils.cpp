@@ -207,6 +207,12 @@ QString animeFields(const bool minimal) {
   return fields;
 }
 
+void addCategoryAndProducerFields(QUrlQuery& query) {
+  query.addQueryItem(u"fields[animeProductions]"_s, u"producer"_s);
+  query.addQueryItem(u"fields[categories]"_s, u"title"_s);
+  query.addQueryItem(u"fields[producers]"_s, u"name"_s);
+}
+
 QString libraryEntryFields() {
   return
       // attributes
