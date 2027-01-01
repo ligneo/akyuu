@@ -43,7 +43,9 @@ namespace services::kitsu {
 
 namespace {
 
-constexpr int kLibraryPageLimit = 500;
+// The resource allows 500, but with the categories and producers such a page was measured to take up
+// to 9 seconds, and a request is given up after 10. This many take less than 3.
+constexpr int kLibraryPageLimit = 200;
 
 // Kitsu's JSON:API configuration sets a maximum page size of 20 on this resource. Asking for
 // more results returns an error: "Limit exceeds maximum page size of 20."
