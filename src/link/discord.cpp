@@ -162,6 +162,13 @@ void Discord::readFrames() {
     const auto header = socket_.peek(8);
     const auto opcode = qFromLittleEndian<quint32>(header.constData());
     const auto length = qFromLittleEndian<quint32>(header.constData() + 4);
+    // Waiting for a length that makes no sense would leave the connection open and silent
+    constexpr quint32 kMaxLength = 1024 * 1024;
+    if (length > kMaxLength) {
+      qWarning() << "Discord sent an invalid frame";
+      socket_.abort();
+      return;
+    }
     if (socket_.bytesAvailable() < 8 + static_cast<qint64>(length)) return;
 
     socket_.skip(8);
@@ -178,7 +185,14 @@ void Discord::readFrames() {
       return;
     }
 
-    if (!ready_ && message[u"evt"_s].toString() == u"READY"_s) {
+    const auto event = message[u"evt"_s].toString();
+    if (event == u"ERROR"_s) {
+      // Such as for an activity it does not accept, which would otherwise just not show up
+      const auto data = message[u"data"_s].toObject();
+      qWarning() << "Discord:" << data[u"code"_s].toInt() << data[u"message"_s].toString();
+    }
+
+    if (!ready_ && event == u"READY"_s) {
       qDebug() << "Connected to Discord:" << socket_.serverName();
       ready_ = true;
       handshakeTimer_.stop();
@@ -237,7 +251,7 @@ void Discord::updatePresence(QString details, QString state, const QString& larg
                              : services::serviceName(service);
 
   QJsonObject assets;
-  assets[u"large_image"_s] = largeImage.isEmpty() ? u"default"_s : largeImage;
+  assets[u"large_image"_s] = largeImage.startsWith(u"https://") ? largeImage : u"default"_s;
   if (isShown(details)) assets[u"large_text"_s] = details;
   assets[u"small_image"_s] = services::serviceSlug(service);
   if (isShown(smallText)) assets[u"small_text"_s] = smallText;
