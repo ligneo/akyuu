@@ -484,7 +484,7 @@ void Database::migrateItemsFromV1() {
 
   db_.transaction();
 
-  for (const auto& item : compat::v1::readAnimeDatabase(path)) {
+  for (const auto& item : compat::v1::readAnimeDatabase(path, akyuu::settings.service())) {
     items_[item.id] = item;
     bindItemToQuery(item, q);
     q.exec();

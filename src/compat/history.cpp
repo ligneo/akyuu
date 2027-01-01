@@ -1,6 +1,7 @@
 /**
  * Akyuu
  * Copyright (C) 2010-2026, Eren Okka
+ * Copyright (C) 2026, cenky <cenkkgl@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -24,12 +25,21 @@
 #include "base/string.hpp"
 #include "base/xml.hpp"
 #include "compat/common.hpp"
-#include "media/anime_history.hpp"
+#include "media/anime_history_item.hpp"
 
 #define XML_ATTR(name) xml.attributes().value(name)
 #define XML_ATTR_BOOL(name) (XML_ATTR(name) == u"true")
 
 namespace compat::v1 {
+
+namespace {
+
+std::time_t parseTime(const QString& value) {
+  const auto datetime = QDateTime::fromString(value, u"yyyy-MM-dd HH:mm:ss"_s);
+  return datetime.isValid() ? static_cast<std::time_t>(datetime.toSecsSinceEpoch()) : 0;
+}
+
+}  // namespace
 
 void parseItems(QXmlStreamReader& xml, QList<anime::HistoryItem>& items);
 void parseQueue(QXmlStreamReader& xml, QList<QueueItem>& items);
@@ -95,11 +105,6 @@ QList<QueueItem> readQueue(const std::string& path) {
 }
 
 void parseItems(QXmlStreamReader& xml, QList<anime::HistoryItem>& items) {
-  const auto parseTime = [](const QString& value) {
-    const auto datetime = QDateTime::fromString(value, u"yyyy-MM-dd HH:mm:ss"_s);
-    return datetime.isValid() ? static_cast<std::time_t>(datetime.toSecsSinceEpoch()) : 0;
-  };
-
   while (xml.readNextStartElement()) {
     if (xml.name() == u"item") {
       items.emplace_back(anime::HistoryItem{
@@ -123,6 +128,7 @@ void parseQueue(QXmlStreamReader& xml, QList<QueueItem>& items) {
       QueueItem item{
           .anime_id = XML_ATTR(u"anime_id").toInt(),
           .delete_entry = XML_ATTR(u"mode") == u"delete",
+          .time = parseTime(XML_ATTR(u"time").toString()),
       };
 
       if (attrs.hasAttribute(u"episode")) item.episode = XML_ATTR(u"episode").toInt();

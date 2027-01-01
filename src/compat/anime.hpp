@@ -1,6 +1,7 @@
 /**
  * Akyuu
  * Copyright (C) 2010-2024, Eren Okka
+ * Copyright (C) 2026, cenky <cenkkgl@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -25,6 +26,8 @@
 
 namespace compat::v1 {
 
-QList<Anime> readAnimeDatabase(const std::string& path);
+// An anime of v1 has an ID for every service it is known to. Only the one of `service` is read, and
+// an anime without it is left out.
+QList<Anime> readAnimeDatabase(const std::string& path, const std::string& service);
 
 }  // namespace compat::v1

@@ -1,6 +1,7 @@
 /**
  * Akyuu
  * Copyright (C) 2010-2026, Eren Okka
+ * Copyright (C) 2026, cenky <cenkkgl@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,14 +23,9 @@
 #include <QSqlQuery>
 #include <ctime>
 
-namespace anime {
+#include "media/anime_history_item.hpp"
 
-struct HistoryItem {
-  int id = 0;
-  int anime_id = 0;
-  int episode = 0;
-  std::time_t time = 0;
-};
+namespace anime {
 
 class History final : public QObject {
   Q_OBJECT

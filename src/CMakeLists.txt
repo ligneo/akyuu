@@ -47,6 +47,7 @@ target_sources(akyuu PRIVATE
 	media/anime_db_upgrade.hpp
 	media/anime_history.cpp
 	media/anime_history.hpp
+	media/anime_history_item.hpp
 	media/anime_list_export.cpp
 	media/anime_list_export.hpp
 	media/anime_list_utils.cpp
@@ -411,6 +412,20 @@ if (AKYUU_BUILD_TESTS AND BUILD_TESTING)
 	target_include_directories(akyuu-anime-db-upgrade-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 	target_link_libraries(akyuu-anime-db-upgrade-tests PRIVATE Qt6::Core Qt6::Sql)
 	add_test(NAME anime-db-upgrade COMMAND akyuu-anime-db-upgrade-tests)
+	add_executable(akyuu-v1-import-tests
+		${CMAKE_SOURCE_DIR}/tests/v1_import.cpp
+		base/chrono.cpp
+		base/file.cpp
+		base/string.cpp
+		base/xml.cpp
+		compat/anime.cpp
+		compat/common.cpp
+		compat/history.cpp
+	)
+	set_target_properties(akyuu-v1-import-tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests)
+	target_include_directories(akyuu-v1-import-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+	target_link_libraries(akyuu-v1-import-tests PRIVATE Qt6::Core nstd)
+	add_test(NAME v1-import COMMAND akyuu-v1-import-tests)
 	add_executable(akyuu-deployment-tests ${CMAKE_SOURCE_DIR}/tests/deployment.cpp)
 	set_target_properties(akyuu-deployment-tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests)
 	target_link_libraries(akyuu-deployment-tests PRIVATE Qt6::Gui Qt6::Network Qt6::Sql Qt6::Svg)

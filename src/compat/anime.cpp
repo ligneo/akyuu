@@ -1,6 +1,7 @@
 /**
  * Akyuu
  * Copyright (C) 2010-2026, Eren Okka
+ * Copyright (C) 2026, cenky <cenkkgl@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -19,6 +20,7 @@
 #include "anime.hpp"
 
 #include <QXmlStreamReader>
+#include <utility>
 
 #include "base/log.hpp"
 #include "base/string.hpp"
@@ -26,12 +28,13 @@
 #include "compat/common.hpp"
 
 #define XML_ELEMENT xml.readElementText()
+#define XML_ATTR(name) xml.attributes().value(name)
 
 namespace compat::v1 {
 
-Anime parseAnimeElement(QXmlStreamReader& xml);
+Anime parseAnimeElement(QXmlStreamReader& xml, QStringView service);
 
-QList<Anime> readAnimeDatabase(const std::string& path) {
+QList<Anime> readAnimeDatabase(const std::string& path, const std::string& service) {
   base::XmlFileReader xml;
 
   if (!xml.open(QString::fromStdString(path), removeMetaElement)) {
@@ -44,9 +47,11 @@ QList<Anime> readAnimeDatabase(const std::string& path) {
   }
 
   QList<Anime> db;
+  const auto serviceSlug = QString::fromStdString(service);
 
   while (xml.readElement(u"anime")) {
-    db.emplace_back(parseAnimeElement(xml));
+    auto anime = parseAnimeElement(xml, serviceSlug);
+    if (anime.id != anime::kUnknownId) db.emplace_back(std::move(anime));
   }
 
   if (xml.hasError()) {
@@ -56,13 +61,14 @@ QList<Anime> readAnimeDatabase(const std::string& path) {
   return db;
 }
 
-Anime parseAnimeElement(QXmlStreamReader& xml) {
+Anime parseAnimeElement(QXmlStreamReader& xml, const QStringView service) {
   Anime anime;
 
   while (xml.readNextStartElement()) {
     if (xml.name() == u"id") {
-      // @TODO: Store ID from current `source`
-      anime.id = XML_ELEMENT.toInt();
+      const bool isOfService = XML_ATTR(u"name") == service;
+      const int id = XML_ELEMENT.toInt();
+      if (isOfService) anime.id = id;
 
     } else if (xml.name() == u"slug") {
       anime.slug = XML_ELEMENT.toStdString();

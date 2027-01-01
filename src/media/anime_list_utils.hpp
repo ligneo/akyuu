@@ -20,6 +20,7 @@
 #pragma once
 
 #include <algorithm>
+#include <ctime>
 
 namespace anime {
 struct Details;
@@ -53,7 +54,7 @@ bool isInList(const Entry* entry);
 
 Entry entryWithEpisodeWatched(const Details& item, const Entry* entry, const int number);
 
-void save(Entry entry);
+void save(Entry entry, const std::time_t time = std::time(nullptr));
 void remove(const int animeId);
 
 }  // namespace anime::list

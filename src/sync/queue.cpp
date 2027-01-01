@@ -22,6 +22,7 @@
 #include <QSqlDatabase>
 #include <algorithm>
 #include <chrono>
+#include <ctime>
 #include <format>
 #include <utility>
 
@@ -362,7 +363,7 @@ void Queue::migrateFromV1() {
     if (item.date_started) entry.date_started = *item.date_started;
     if (item.date_completed) entry.date_completed = *item.date_completed;
 
-    anime::list::save(entry);
+    anime::list::save(entry, item.time ? item.time : std::time(nullptr));
   }
 }
 

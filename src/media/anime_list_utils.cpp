@@ -75,7 +75,7 @@ Entry entryWithEpisodeWatched(const Details& item, const Entry* entry, const int
   return updated;
 }
 
-void save(Entry entry) {
+void save(Entry entry, const std::time_t time) {
   const auto previous = db.entry(entry.anime_id);
 
   Fields dirty;
@@ -101,7 +101,7 @@ void save(Entry entry) {
   if (!dirty) return;
 
   entry.pending_delete = false;
-  entry.last_updated = std::time(nullptr);
+  entry.last_updated = time;
   db.updateEntry(entry);
 
   if ((dirty & Field::Episode) && entry.watched_episodes > 0) {

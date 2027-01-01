@@ -20,6 +20,7 @@
 #pragma once
 
 #include <QList>
+#include <ctime>
 #include <optional>
 #include <string>
 
@@ -34,6 +35,7 @@ namespace compat::v1 {
 struct QueueItem {
   int anime_id = 0;
   bool delete_entry = false;
+  std::time_t time = 0;  // when the change was made, 0 if unknown
   std::optional<int> episode{};
   std::optional<int> score{};
   std::optional<anime::list::Status> status{};
