@@ -16,6 +16,7 @@
 - The anime list and History are sorted again when the title language is changed.
 - The arrow of the sorted column no longer covers the end of its name.
 - On AniList, adult anime that are not tagged Hentai count as adult in Search and Seasons too.
+- Play random episode works for a completed anime whose episode count is not known.
 - Akyuu installs AppStream metadata, so software centers such as GNOME Software and Discover show
   its description, links and releases.
 - Ctrl and + on the numeric keypad adds an episode in the anime list, as in v1. It zoomed the page

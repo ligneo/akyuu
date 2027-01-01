@@ -121,13 +121,12 @@ std::optional<int> randomEpisodeNumber(int animeId) {
   const auto entry = anime::db.entry(animeId);
   const int watched_episodes = entry ? entry->watched_episodes : 0;
 
-  int max_episode = item->episode_count;
-
   // Avoid spoiling unwatched episodes, unless the series is completed.
   // `watched_episodes < episode_count` can be true if rewatching.
   const bool completed = entry && entry->status == anime::list::Status::Completed;
-  if (!completed) {
-    max_episode = watched_episodes + 1;
+  int max_episode = watched_episodes + 1;
+  if (completed) {
+    max_episode = item->episode_count > 0 ? item->episode_count : watched_episodes;
   }
 
   // Clamp to the known episode count, if any.
