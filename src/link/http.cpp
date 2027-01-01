@@ -31,16 +31,16 @@ namespace share::http {
 
 using namespace Qt::StringLiterals;
 
-void announce(const track::Episode& episode, const bool force) {
-  if (!force && !akyuu::settings.httpShareEnabled()) return;
+namespace {
 
+void send(const track::Episode& episode, const QString& status) {
   const auto url = QString::fromStdString(akyuu::settings.httpShareUrl());
 
   if (url.isEmpty()) return;
 
   // The body goes into a request, so the values are percent-encoded.
   const auto body = akyuu::replaceVariables(
-      QString::fromStdString(akyuu::settings.httpShareFormat()), episode, true);
+      QString::fromStdString(akyuu::settings.httpShareFormat()), episode, true, status);
 
   QNetworkRequest request{QUrl{url}};
   request.setHeader(QNetworkRequest::ContentTypeHeader, u"application/x-www-form-urlencoded"_s);
@@ -53,6 +53,16 @@ void announce(const track::Episode& episode, const bool force) {
     }
     reply->deleteLater();
   });
+}
+
+}  // namespace
+
+void announce(const track::Episode& episode, const QString& status) {
+  if (akyuu::settings.httpShareEnabled()) send(episode, status);
+}
+
+void announceNow(const track::Episode& episode) {
+  send(episode, {});
 }
 
 }  // namespace share::http

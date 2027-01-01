@@ -99,7 +99,9 @@ public slots:
 private slots:
   void about();
   void notifyEpisodeDetected(std::optional<track::Episode> episode);
-  void shareEpisode(const std::optional<track::Episode>& episode) const;
+  void shareEpisode(const std::optional<track::Episode>& episode);
+  void shareListUpdate(const track::Episode& episode) const;
+  void shareEpisodeEnd();
   void refreshDiscordPresence() const;
   void updateDiscordPresence(const track::Episode& episode, const bool force) const;
   void synchronize();
@@ -142,6 +144,7 @@ private:
   NavigationWidget* m_navigationWidget = nullptr;
   NowPlayingWidget* m_nowPlayingWidget = nullptr;
   int m_draggedSidebarWidth = 0;
+  std::optional<track::Episode> m_httpEpisode;  // which HTTP was told that it is playing
   ProfileWidget* m_profileWidget = nullptr;
   StatisticsWidget* m_statisticsWidget = nullptr;
   QAction* m_actionZoomIn = nullptr;

@@ -18,13 +18,19 @@
 
 #pragma once
 
+#include <QString>
+
 #include "track/episode.hpp"
 
 namespace share::http {
 
 // v1 posts what is playing to an address of the user's choosing, with a format string that names
 // the fields. The same variables and functions are understood here.
-// `force` shares even when the channel is turned off: v1 does that when asked from the menu.
-void announce(const track::Episode& episode, const bool force = false);
+// `status` is what has happened to the episode: `playing`, `stopped` or `updated`, when the list
+// was updated for it.
+void announce(const track::Episode& episode, const QString& status);
+
+// Shares even when the channel is turned off: v1 does that when asked from the menu.
+void announceNow(const track::Episode& episode);
 
 }  // namespace share::http

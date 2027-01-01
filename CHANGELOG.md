@@ -84,6 +84,8 @@ Happy new year!
   v1, and a new account no longer uses the token of the previous one.
 - An anime with a title of one character, such as K, shows in Discord, without that title. Discord
   turned the whole activity down.
+- HTTP sharing also tells when an episode has ended and when the list was updated for it, as in v1,
+  with `stopped` and `updated` as the `%playstatus%`. It only heard of the start.
 - An anime that is made private while it plays is cleared from Discord.
 - A start or completion date of which only the year or the month is known is no longer shown as if it
   was missing.

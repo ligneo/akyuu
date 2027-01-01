@@ -344,6 +344,7 @@ void MainWindow::initActions() {
       refreshDiscordPresence();
     } else {
       share::discord()->clearPresence();
+      shareEpisodeEnd();
     }
   });
   connect(share::discord(), &share::Discord::settingsApplied, this,
@@ -412,17 +413,38 @@ void MainWindow::initNowPlaying() {
 
   connect(track::media::detection(), &track::media::Detection::currentEpisodeChanged, this,
           &MainWindow::shareEpisode);
+  connect(track::updateSession(), &track::UpdateSession::listUpdated, this,
+          &MainWindow::shareListUpdate);
 
   // The anime being watched can turn out to be private when the list arrives
-  connect(&anime::db, &anime::Database::entryUpdated, this, [](const int id) {
+  connect(&anime::db, &anime::Database::entryUpdated, this, [this](const int id) {
     const auto entry = anime::db.entry(id);
     if (!entry || !entry->is_private) return;
     const auto episode = track::media::detection()->getCurrentEpisode();
-    if (episode && episode->animeId() == id) share::discord()->clearPresence();
+    if (!episode || episode->animeId() != id) return;
+    share::discord()->clearPresence();
+    shareEpisodeEnd();
   });
 }
 
-void MainWindow::shareEpisode(const std::optional<track::Episode>& episode) const {
+// As in v1, HTTP also hears when an episode ends and when the list is updated for it
+void MainWindow::shareEpisodeEnd() {
+  if (!m_httpEpisode) return;
+
+  share::http::announce(*m_httpEpisode, u"stopped"_s);
+  m_httpEpisode.reset();
+}
+
+void MainWindow::shareListUpdate(const track::Episode& episode) const {
+  if (!akyuu::settings.sharingEnabled()) return;
+  if (const auto entry = anime::db.entry(episode.animeId()); entry && entry->is_private) return;
+
+  share::http::announce(episode, u"updated"_s);
+}
+
+void MainWindow::shareEpisode(const std::optional<track::Episode>& episode) {
+  shareEpisodeEnd();
+
   if (!episode) {
     share::discord()->clearPresence();
     return;
@@ -436,7 +458,8 @@ void MainWindow::shareEpisode(const std::optional<track::Episode>& episode) cons
     return;
   }
 
-  share::http::announce(*episode);
+  share::http::announce(*episode, u"playing"_s);
+  m_httpEpisode = episode;
 
   // Only HTTP hears about episodes that are not recognized. IRC and Discord are public, and the
   // raw file name could be anything.
@@ -497,7 +520,7 @@ void MainWindow::announceCurrentEpisode(const ShareChannel channel) {
       updateDiscordPresence(*episode, true);
       break;
     case ShareChannel::Http:
-      share::http::announce(*episode, true);
+      share::http::announceNow(*episode);
       break;
     case ShareChannel::Irc:
 #ifdef Q_OS_LINUX

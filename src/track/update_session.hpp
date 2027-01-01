@@ -49,6 +49,7 @@ public:
 signals:
   void stateChanged(const UpdateState& state) const;
   void confirmationRequested(const UpdateState& state) const;
+  void listUpdated(const Episode& episode) const;
 
 private:
   void loadSettings();

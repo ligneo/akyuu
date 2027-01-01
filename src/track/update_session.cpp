@@ -220,6 +220,7 @@ void UpdateSession::commit(const Anime& item) {
       .episode = *number,
       .previousEpisode = previous,
   });
+  emit listUpdated(*episode_);
 }
 
 void UpdateSession::reset() {

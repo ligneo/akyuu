@@ -59,8 +59,8 @@ QString playStatus() {
 
 }  // namespace
 
-QString replaceVariables(const QString& format, const track::Episode& episode,
-                         const bool urlEncode) {
+QString replaceVariables(const QString& format, const track::Episode& episode, const bool urlEncode,
+                         const QString& status) {
   const auto item = anime::db.item(episode.animeId());
   const auto entry = anime::db.entry(episode.animeId());
 
@@ -121,7 +121,7 @@ QString replaceVariables(const QString& format, const track::Episode& episode,
     fields[u"folder"_s] = info.path();
   }
 
-  fields[u"playstatus"_s] = playStatus();
+  fields[u"playstatus"_s] = !status.isEmpty() ? status : playStatus();
 
   if (const auto user = akyuu::accounts.serviceUsername(
           services::serviceSlug(services::currentServiceId()).toStdString());
