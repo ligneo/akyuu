@@ -1,6 +1,7 @@
 /**
  * Akyuu
  * Copyright (C) 2010-2026, Eren Okka
+ * Copyright (C) 2026, cenky <cenkkgl@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -46,6 +47,13 @@ int rank(const QtMsgType type) {
   return 0;
 }
 
+// Qt asks for a new title bar color on a change of theme, which fails for windows without a title
+// bar (e.g. menus) and would fill the log on Windows.
+bool isNoise(const QMessageLogContext& context, const QString& message) {
+  return qstrcmp(context.category, "qt.qpa.window") == 0 &&
+         message.contains(u"setDarkBorderToWindow");
+}
+
 void writeToFile(const QString& text) {
   if (g_path.isEmpty()) return;
 
@@ -63,6 +71,7 @@ void messageHandler(const QtMsgType type, const QMessageLogContext& context,
   // Cannot use QT_NO_DEBUG_OUTPUT since the threshold is a runtime choice
   // (i.e. `--debug` command line argument).
   if (rank(type) < rank(g_minType)) return;
+  if (isNoise(context, message)) return;
 
   // Shorten the file path to a basename before formatting/forwarding.
   const auto fileInfo = QFileInfo{QString::fromUtf8(context.file ? context.file : "")};
