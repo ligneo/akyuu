@@ -45,6 +45,7 @@ public:
   static QColor errorColor();
   static QColor successColor();
   static QColor warningColor();
+  bool isFusion() const;
 
 private:
   bool isAkyuuStyle() const;
@@ -58,6 +59,7 @@ private:
   QPalette m_systemPalette;
   bool m_hasSystemPalette = false;
   bool m_roundedCorners = true;
+  bool m_fusion = false;
 };
 
 inline Theme theme;

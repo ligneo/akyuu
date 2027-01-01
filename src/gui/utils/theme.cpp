@@ -256,6 +256,10 @@ bool Theme::isAkyuuStyle() const {
              .compare(akyuu::Settings::kAppStyleAkyuu, Qt::CaseInsensitive) == 0;
 }
 
+bool Theme::isFusion() const {
+  return m_fusion;
+}
+
 // Akyuu stays dark by default; only an explicit Light turns it into the daytime colors
 bool Theme::isAkyuuLight() const {
   return akyuu::settings.appColorScheme() == Qt::ColorScheme::Light;
@@ -309,7 +313,8 @@ void Theme::applyStyle() {
   } else if (akyuuStyle) {
     style = u"fusion"_s;
   }
-  if (style.compare(u"fusion"_s, Qt::CaseInsensitive) == 0) {
+  m_fusion = style.compare(u"fusion"_s, Qt::CaseInsensitive) == 0;
+  if (m_fusion) {
     qApp->setStyle(new FusionStyle);
   } else if (qApp->style()->name().compare(style, Qt::CaseInsensitive) != 0) {
     qApp->setStyle(style);

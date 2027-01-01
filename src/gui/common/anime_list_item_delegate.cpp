@@ -20,7 +20,9 @@
 #include "anime_list_item_delegate.hpp"
 
 #include <QComboBox>
+#include <QHeaderView>
 #include <QPainter>
+#include <QTreeView>
 
 #include "gui/common/episode_buttons.hpp"
 #include "gui/models/anime_list_model.hpp"
@@ -40,6 +42,13 @@ namespace {
 constexpr int kRowHeight = 24;
 // The height of the band drawn above the first item of a group.
 constexpr int kGroupHeaderHeight = 28;
+
+bool isLastVisibleColumn(const QHeaderView& header, const int column) {
+  for (int i = header.visualIndex(column) + 1; i < header.count(); ++i) {
+    if (!header.isSectionHidden(header.logicalIndex(i))) return false;
+  }
+  return true;
+}
 
 QString groupName(const QModelIndex& index) {
   return index.data(static_cast<int>(AnimeListItemDataRole::GroupName)).toString();
@@ -132,11 +141,14 @@ void ListItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     opt.rect.adjust(0, zoomed(kGroupHeaderHeight, option.widget), 0, 0);
   }
 
-  // Grid lines
-  if (index.column() > 0) {
+  // Grid lines, which continue the separators of the header. Fusion draws those one pixel before
+  // the edge of a column.
+  const auto* view = qobject_cast<const QTreeView*>(option.widget);
+  if (view && !isLastVisibleColumn(*view->header(), index.column())) {
     const PainterStateSaver painterStateSaver(painter);
     painter->setPen(theme.isDark() ? QColor{255, 255, 255, 8} : QColor{0, 0, 0, 8});
-    painter->drawLine(opt.rect.topLeft(), opt.rect.bottomLeft());
+    const int x = opt.rect.right() - (theme.isFusion() ? 1 : 0);
+    painter->drawLine(x, opt.rect.top(), x, opt.rect.bottom());
   }
 
   switch (index.column()) {
