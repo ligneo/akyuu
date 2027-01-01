@@ -54,7 +54,8 @@ void Service::logError(const QString& message) {
 }
 
 void Service::onAuthenticationCompleted(bool authenticated) {
-  switch (currentServiceId()) {
+  // Another service may have been selected while this one was answering
+  switch (id_) {
     case ServiceId::MyAnimeList:
       akyuu::accounts.setMyanimelistAuthenticated(authenticated);
       break;
@@ -69,7 +70,7 @@ void Service::onAuthenticationCompleted(bool authenticated) {
   }
 
   if (authenticated) {
-    synchronize();
+    if (id_ == currentServiceId()) synchronize();
     return;
   }
 
