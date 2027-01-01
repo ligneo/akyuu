@@ -44,6 +44,7 @@ public:
 
   void scan();
   void scan(const int animeId);
+  int update(const int animeId);
   void applyWatchSettings();
   void applyFolderSettings();
 

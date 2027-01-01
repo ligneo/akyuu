@@ -30,6 +30,11 @@ Happy new year!
 - Esc clears the search box, as in v1.
 - Enter opens the details of the selected anime in History, as in v1.
 - The log says when the settings could not be saved, as it did for the accounts.
+- An episode plays after its file was moved within the library, and so do films without a number and
+  sequels that are numbered on from the first season. Now Playing says when there is no such file.
+  Nothing happened in these cases until the next scan.
+- The episodes in a folder that was set for one anime outside the library folders are still known
+  after all folders are scanned.
 - `man akyuu` describes the command line options and where the data is kept.
 - A later part of a series is recognized as its own entry. `Shingeki no Kyojin S3 P2 - 03` was
   counted for the first part of the season, and so were names with `Part 2`. `2nd Cour` and `Cour 2`

@@ -32,6 +32,7 @@
 #include "base/string.hpp"
 #include "gui/common/poster_widget.hpp"
 #include "gui/main/main_window.hpp"
+#include "gui/main/status_bar_controller.hpp"
 #include "gui/media/media_dialog.hpp"
 #include "gui/models/anime_list_model.hpp"
 #include "gui/utils/format.hpp"
@@ -334,18 +335,20 @@ void NowPlayingPage::openLink(const QUrl& url) {
                    []() { mainWindow()->announceCurrentEpisode(MainWindow::ShareChannel::Irc); });
 #endif
     menu.exec(QCursor::pos());
-  } else if (action == u"next"_s) {
-    if (anime) {
-      if (const auto next = track::nextEpisodeNumber(anime->id)) {
-        track::playEpisode(anime->id, *next);
-      }
+  } else if (action == u"next"_s || action == u"play"_s) {
+    if (!anime) return;
+    const auto next = track::nextEpisodeNumber(anime->id);
+    if (!next) return;
+    if (track::playEpisode(anime->id, *next)) {
+      mainWindow()->statusBarController()->clearMessage(StatusBarController::Source::Playback);
+      return;
     }
-  } else if (action == u"play"_s) {
-    if (anime) {
-      if (const auto next = track::nextEpisodeNumber(anime->id)) {
-        track::playEpisode(anime->id, *next);
-      }
-    }
+    mainWindow()->statusBarController()->showMessage({
+        .source = StatusBarController::Source::Playback,
+        .text =
+            tr("Could not find episode #%1 (%2).").arg(*next).arg(anime::preferredTitle(*anime)),
+        .spin = false,
+    });
   } else if (action == u"scan"_s) {
     mainWindow()->ui()->actionScanAvailableEpisodes->trigger();
   } else if (action == u"random"_s) {

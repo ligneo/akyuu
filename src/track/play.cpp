@@ -20,6 +20,7 @@
 #include "play.hpp"
 
 #include <QDesktopServices>
+#include <QFileInfo>
 #include <QProcess>
 #include <QRandomGenerator>
 #include <QUrl>
@@ -32,7 +33,6 @@
 #include "media/anime_history.hpp"
 #include "media/anime_list.hpp"
 #include "track/library.hpp"
-#include "track/scanner.hpp"
 
 namespace track {
 
@@ -58,23 +58,22 @@ bool openEpisodeFile(const QString& path) {
 
 bool playEpisode(int animeId, int number) {
   // The library already knows where the episodes are, so the folders only have to be walked when
-  // it has nothing for this one.
-  if (const auto path = library()->episodePath(animeId, number); !path.isEmpty()) {
-    qDebug() << "Found file:" << path;
-    return openEpisodeFile(path);
+  // it has nothing for this one, or when the file has been moved or deleted since.
+  auto path = library()->episodePath(animeId, number);
+
+  if (!QFileInfo::exists(path)) {
+    library()->update(animeId);
+    path = library()->episodePath(animeId, number);
   }
 
-  for (const auto& folder : akyuu::settings.libraryFolders()) {
-    const auto episodePath = findEpisode(QString::fromStdString(folder), animeId, number);
-    if (episodePath) {
-      qDebug() << "Found file:" << *episodePath;
-      return openEpisodeFile(*episodePath);
-    }
+  if (path.isEmpty()) {
+    qDebug() << "Not found:" << animeId << "episode" << number;
+    return false;
   }
 
-  qDebug() << "Not found:" << animeId << "episode" << number;
+  qDebug() << "Found file:" << path;
 
-  return false;
+  return openEpisodeFile(path);
 }
 
 namespace {

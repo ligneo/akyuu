@@ -30,6 +30,7 @@
 #include "track/availability.hpp"
 #include "track/episode.hpp"
 #include "track/recognition.hpp"
+#include "track/scanner.hpp"
 
 namespace track {
 
@@ -80,6 +81,20 @@ void Library::scan() {
          });
   }
 
+  // A folder that was set for an anime can lie outside the library folders
+  for (const auto id : anime::db.items().keys()) {
+    const auto settings = anime::db.settings(id);
+    if (!settings || settings->folder.empty()) continue;
+
+    const auto folder = QString::fromStdString(settings->folder);
+    if (isInsideLibraryFolders(folder)) continue;
+
+    walk(folder,
+         [id, &episodes, &episodeCount](const int animeId, const int number, const QString& path) {
+           if (animeId == id && episodes[id].try_emplace(number, path).second) ++episodeCount;
+         });
+  }
+
   episodes_ = std::move(episodes);
   scanned_ = true;
 
@@ -93,9 +108,14 @@ void Library::scan() {
   emit scanCompleted(static_cast<int>(episodes_.size()), episodeCount);
 }
 
+void Library::scan(const int animeId) {
+  const auto episodeCount = update(animeId);
+  emit scanCompleted(episodeCount > 0 ? 1 : 0, episodeCount);
+}
+
 // v1's `ScanEpisodes()`: one anime, starting with the folder set for it, which may lie outside the
 // library folders. The library folders are searched only when that finds nothing, as in v1.
-void Library::scan(const int animeId) {
+int Library::update(const int animeId) {
   QStringList folders;
   if (const auto settings = anime::db.settings(animeId); settings && !settings->folder.empty()) {
     folders.append(QString::fromStdString(settings->folder));
@@ -124,7 +144,8 @@ void Library::scan(const int animeId) {
   qInfo() << "Found" << episodeCount << "episodes of anime" << animeId;
 
   emit availabilityChanged();
-  emit scanCompleted(episodeCount > 0 ? 1 : 0, episodeCount);
+
+  return episodeCount;
 }
 
 std::vector<EpisodeRange> Library::availableEpisodeRanges(const int animeId) const {
