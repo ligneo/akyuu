@@ -20,6 +20,7 @@
 
 #include <anisthesia.hpp>
 #include <optional>
+#include <string>
 #include <vector>
 
 namespace track::media {
@@ -35,6 +36,8 @@ struct Candidate {
 std::vector<anisthesia::Media> splitMedia(const anisthesia::Result& result);
 
 bool isPaused(const anisthesia::Media& media);
+
+bool isAudioFile(const std::string& path);
 
 std::vector<Candidate> orderCandidates(const std::vector<anisthesia::Result>& results,
                                        const anisthesia::PlayerId& currentPlayerId,

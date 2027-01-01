@@ -54,13 +54,19 @@ bool isVideoFile(const std::string& path) {
   return track::recognition::isVideoFile(track::recognition::parse(fileName.toStdString()));
 }
 
+// Players may keep other files open as well (e.g. caches, databases)
+bool isRelevant(const anisthesia::MediaInfo& information) {
+  if (information.type != anisthesia::MediaInfoType::File) return true;
+  return isVideoFile(information.value) || isAudioFile(information.value);
+}
+
 MediaFields extractMediaFields(const anisthesia::Media& media) {
   MediaFields fields;
 
   for (const auto& information : media.information) {
     switch (information.type) {
       case anisthesia::MediaInfoType::File:
-        if (fields.file.empty()) fields.file = information.value;
+        if (fields.file.empty() && isVideoFile(information.value)) fields.file = information.value;
         break;
       case anisthesia::MediaInfoType::Url:
         fields.url = information.value;
@@ -163,14 +169,8 @@ void Detection::setEnabled(const bool enabled) {
 void Detection::poll() {
   const auto players = getEnabledPlayers(players_);
 
-  static const auto media_proc = [](const anisthesia::MediaInfo& info) {
-    // Players may keep other files open as well (e.g. caches, databases)
-    if (info.type == anisthesia::MediaInfoType::File) return isVideoFile(info.value);
-    return true;
-  };
-
   std::vector<anisthesia::Result> results;
-  if (!anisthesia::GetResults(players, media_proc, results)) {
+  if (!anisthesia::GetResults(players, isRelevant, results)) {
     results.clear();
   }
   // Results that cannot be an episode (e.g. a browser tab that is not on a streaming site) are

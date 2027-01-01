@@ -144,5 +144,31 @@ int main() {
   require(value(ordered[0].media, MediaInfoType::Title) == "Frieren - 05",
           "another player's session should not be taken for the current one");
 
+  // A player with a song open: its window title is the name of the song, not of an episode. The
+  // pieces come one by one on Windows.
+  const auto player = [](std::vector<Media> media) {
+    auto result = browser(10, std::move(media));
+    result.player.type = anisthesia::PlayerType::Default;
+    return result;
+  };
+  const auto count = [](const Result& result) {
+    return orderCandidates({result}, {}, std::nullopt).size();
+  };
+  const auto song = piece(MediaInfoType::File, "C:/Music/Title - 01.MP3");
+  const auto windowTitle = piece(MediaInfoType::Unknown, "Title - 01");
+  require(count(player({song, windowTitle})) == 0, "a song should not be a candidate");
+  require(count(player({song, session(MediaState::Playing, "Title - 01")})) == 0,
+          "a session without an address should not be a candidate while a song is open");
+  require(count(player({windowTitle})) == 1, "a title should do without an open file");
+  require(count(player(
+              {song, piece(MediaInfoType::File, "C:/Anime/Title - 01.mkv"), windowTitle})) == 1,
+          "a video with a separate audio file should stay a candidate");
+  require(count(player({song, session(MediaState::Playing, "A - 01", "https://a.test")})) == 1,
+          "a session with an address of its own should stay a candidate");
+  require(count(browser(11, {song, windowTitle})) == 1, "browsers are told apart by their tabs");
+
+  require(isAudioFile("/music/a.flac") && !isAudioFile("/anime/a.mkv") && !isAudioFile("/flac"),
+          "audio files are known by their extension");
+
   return EXIT_SUCCESS;
 }

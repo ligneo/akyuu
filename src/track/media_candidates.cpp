@@ -18,8 +18,12 @@
 
 #include "media_candidates.hpp"
 
+#include <QFileInfo>
+#include <QSet>
 #include <algorithm>
 #include <tuple>
+
+using namespace Qt::Literals::StringLiterals;
 
 namespace track::media {
 
@@ -33,6 +37,26 @@ bool isSameMedia(const anisthesia::Media& a, const anisthesia::Media& b) {
   return std::ranges::equal(a.information, b.information, [](const auto& x, const auto& y) {
     return x.type == y.type && x.value == y.value;
   });
+}
+
+bool hasUrl(const anisthesia::Media& media) {
+  return std::ranges::contains(media.information, anisthesia::MediaInfoType::Url,
+                               &anisthesia::MediaInfo::type);
+}
+
+// A media player that has audio files open and no video is playing music
+bool isPlayingMusic(const anisthesia::Result& result) {
+  if (result.player.type == anisthesia::PlayerType::WebBrowser) return false;
+
+  bool audio = false;
+  for (const auto& media : result.media) {
+    for (const auto& information : media.information) {
+      if (information.type != anisthesia::MediaInfoType::File) continue;
+      if (!isAudioFile(information.value)) return false;
+      audio = true;
+    }
+  }
+  return audio;
 }
 
 }  // namespace
@@ -60,13 +84,25 @@ bool isPaused(const anisthesia::Media& media) {
   return media.state == anisthesia::MediaState::Paused;
 }
 
+bool isAudioFile(const std::string& path) {
+  static const QSet<QString> extensions{
+      u"aac"_s,  u"ac3"_s, u"aiff"_s, u"alac"_s, u"ape"_s, u"dts"_s, u"flac"_s,
+      u"m4a"_s,  u"mka"_s, u"mp2"_s,  u"mp3"_s,  u"mpc"_s, u"oga"_s, u"ogg"_s,
+      u"opus"_s, u"tak"_s, u"tta"_s,  u"wav"_s,  u"wma"_s, u"wv"_s,
+  };
+  return extensions.contains(QFileInfo{QString::fromStdString(path)}.suffix().toLower());
+}
+
 std::vector<Candidate> orderCandidates(const std::vector<anisthesia::Result>& results,
                                        const anisthesia::PlayerId& currentPlayerId,
                                        const std::optional<anisthesia::Media>& currentMedia) {
   std::vector<Candidate> candidates;
 
   for (const auto& result : results) {
+    const bool music = isPlayingMusic(result);
     for (auto& media : splitMedia(result)) {
+      // The title is the name of the song, which may be that of an anime as well
+      if (music && !hasUrl(media)) continue;
       candidates.push_back({&result, std::move(media)});
     }
   }
