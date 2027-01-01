@@ -28,6 +28,7 @@
 #include <QUrl>
 
 #include "akyuu/settings.hpp"
+#include "gui/common/header_view.hpp"
 #include "gui/main/main_window.hpp"
 #include "gui/media/media_dialog.hpp"
 #include "gui/models/history_model.hpp"
@@ -51,6 +52,7 @@ HistoryWidget::HistoryWidget(QWidget* parent)
   m_proxyModel->sort(HistoryModel::COLUMN_MODIFIED, Qt::SortOrder::DescendingOrder);
 
   m_view->setObjectName("historyView");
+  HeaderView::install(m_view);
   m_view->setFrameShape(QFrame::Shape::NoFrame);
   m_view->setModel(m_proxyModel);
   m_view->setAlternatingRowColors(true);

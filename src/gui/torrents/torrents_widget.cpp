@@ -33,6 +33,7 @@
 
 #include "base/log.hpp"
 #include "base/string.hpp"
+#include "gui/common/header_view.hpp"
 #include "gui/main/main_window.hpp"
 #include "gui/main/status_bar_controller.hpp"
 #include "gui/models/torrent_model.hpp"
@@ -59,6 +60,7 @@ TorrentsWidget::TorrentsWidget(QWidget* parent)
   m_proxyModel->setRecursiveFilteringEnabled(true);
 
   m_view->setObjectName("torrentsView");
+  HeaderView::install(m_view);
   m_view->setFrameShape(QFrame::Shape::NoFrame);
   m_view->setModel(m_proxyModel);
   m_view->setAlternatingRowColors(true);

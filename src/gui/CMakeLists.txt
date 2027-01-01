@@ -27,6 +27,8 @@ target_sources(akyuu-gui PRIVATE
 	common/episode_button_layout.hpp
 	common/episode_buttons.cpp
 	common/episode_buttons.hpp
+	common/header_view.cpp
+	common/header_view.hpp
 	common/page_widget.cpp
 	common/page_widget.hpp
 	common/poster_widget.cpp

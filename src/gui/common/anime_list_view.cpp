@@ -33,6 +33,7 @@
 #include "akyuu/settings.hpp"
 #include "gui/common/anime_list_item_delegate.hpp"
 #include "gui/common/anime_list_view_base.hpp"
+#include "gui/common/header_view.hpp"
 #include "gui/models/anime_list_model.hpp"
 #include "gui/models/anime_list_proxy_model.hpp"
 #include "gui/utils/format.hpp"
@@ -90,6 +91,7 @@ ListView::ListView(QWidget* parent, AnimeListModel* model, AnimeListProxyModel* 
                    AnimeListContext context)
     : QTreeView(parent), m_base(new ListViewBase(this, model, proxyModel, context)) {
   setObjectName("animeList");
+  HeaderView::install(this);
 
   setFrameShape(QFrame::Shape::NoFrame);
 

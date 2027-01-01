@@ -26,6 +26,7 @@
 #include <algorithm>
 
 #include "akyuu/settings.hpp"
+#include "gui/common/header_view.hpp"
 #include "gui/library/library_menu.hpp"
 #include "gui/main/main_window.hpp"
 #include "gui/models/library_model.hpp"
@@ -69,6 +70,7 @@ LibraryWidget::LibraryWidget(QWidget* parent)
 
   m_view->installEventFilter(this);
   m_view->setObjectName("libraryView");
+  HeaderView::install(m_view);
   m_view->setFrameShape(QFrame::Shape::NoFrame);
   m_view->setModel(m_model);
   m_view->setAlternatingRowColors(true);
