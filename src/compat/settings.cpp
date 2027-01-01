@@ -42,6 +42,7 @@ namespace compat::v1 {
 void parseAccountElement(QXmlStreamReader&, const akyuu::Settings&, const akyuu::Accounts&);
 void parseAnimeElement(QXmlStreamReader&, const akyuu::Settings&);
 void parseAnimeItemsElement(QXmlStreamReader&, QList<anime::Settings>&);
+void parseAnnounceElement(QXmlStreamReader&, const akyuu::Settings&);
 void parseProgramElement(QXmlStreamReader&, const akyuu::Settings&);
 void parseRecognitionElement(QXmlStreamReader&, const akyuu::Settings&);
 
@@ -67,8 +68,10 @@ void readSettings(const std::string& path, const akyuu::Settings& settings,
       parseRecognitionElement(xml, settings);
     } else if (xml.name() == u"program") {
       parseProgramElement(xml, settings);
+    } else if (xml.name() == u"announce") {
+      parseAnnounceElement(xml, settings);
     } else {
-      // @TODO: announce, rss
+      // @TODO: rss
       xml.skipCurrentElement();
     }
   }
@@ -225,6 +228,23 @@ void parseRecognitionElement(QXmlStreamReader& xml, const akyuu::Settings& setti
   }
 }
 
+void parseAnnounceElement(QXmlStreamReader& xml, const akyuu::Settings& settings) {
+  while (xml.readNextStartElement()) {
+    if (xml.name() == u"discord") {
+      // v1 writes only what differs from its defaults, which are the same here
+      const auto attributes = xml.attributes();
+      const auto read = [&](const QStringView name, const auto& set) {
+        if (attributes.hasAttribute(name)) set(attributes.value(name) == u"true");
+      };
+      read(u"enabled", [&](const bool on) { settings.setDiscordEnabled(on); });
+      read(u"groupenabled", [&](const bool on) { settings.setDiscordGroupEnabled(on); });
+      read(u"timeenabled", [&](const bool on) { settings.setDiscordTimeEnabled(on); });
+      read(u"usernameenabled", [&](const bool on) { settings.setDiscordUsernameEnabled(on); });
+    }
+    xml.skipCurrentElement();
+  }
+}
+
 void parseProgramElement(QXmlStreamReader& xml, const akyuu::Settings& settings) {
   while (xml.readNextStartElement()) {
     if (xml.name() == u"list") {
@@ -243,6 +263,16 @@ void parseProgramElement(QXmlStreamReader& xml, const akyuu::Settings& settings)
           xml.skipCurrentElement();
         }
       }
+
+    } else if (xml.name() == u"general") {
+      const auto attributes = xml.attributes();
+      if (attributes.hasAttribute(u"enablesharing")) {
+        settings.setSharingEnabled(XML_ATTR_BOOL(u"enablesharing"));
+      }
+      if (attributes.hasAttribute(u"enablesync")) {
+        settings.setSyncEnabled(XML_ATTR_BOOL(u"enablesync"));
+      }
+      xml.skipCurrentElement();
 
     } else if (xml.name() == u"proxy") {
       const auto raw = XML_ATTR(u"host").toString();
