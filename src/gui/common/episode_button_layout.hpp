@@ -27,19 +27,22 @@ struct Entry;
 
 namespace gui {
 
-// Where the - and + buttons of a progress bar are. A button that is not shown has no rectangle.
+// Where the - and + buttons of a progress bar are, and what they leave of the bar. A button that is
+// not shown has no rectangle.
 struct EpisodeButtonLayout {
-  QRect minus;
-  QRect plus;
+  QRect bar{};
+  QRect minus{};
+  QRect plus{};
 
   // -1 or 1 on a button, and 0 anywhere else
   int stepAt(const QPoint& pos) const;
 };
 
-// Like v1, the buttons are squares at the two ends of the bar. A dropped anime has none, and
+// The buttons are at the two ends, as in v1, with the bar between them rather than under them, so
+// that it keeps its shape and the watched part its whole length. A dropped anime has none, and
 // neither does a completed one unless it is being rewatched. There is no - before the first
-// episode, and no
-// + after the last one when the episode count is known.
+// episode, and no + after the last one when the episode count is known. Their room is kept all the
+// same, or the bar would change its length with the first and the last episode.
 EpisodeButtonLayout episodeButtonLayout(const QRect& bar, const anime::list::Entry& entry,
                                         const int episodeCount);
 

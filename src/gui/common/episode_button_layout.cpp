@@ -18,6 +18,8 @@
 
 #include "episode_button_layout.hpp"
 
+#include <algorithm>
+
 #include "media/anime_list.hpp"
 
 namespace gui {
@@ -32,15 +34,17 @@ EpisodeButtonLayout episodeButtonLayout(const QRect& bar, const anime::list::Ent
                                         const int episodeCount) {
   using anime::list::Status;
 
-  if (entry.pending_delete) return {};
-  if (entry.status == Status::NotInList || entry.status == Status::Dropped) return {};
-  if (entry.status == Status::Completed && !entry.rewatching) return {};
+  const EpisodeButtonLayout none{.bar = bar};
+  if (entry.pending_delete) return none;
+  if (entry.status == Status::NotInList || entry.status == Status::Dropped) return none;
+  if (entry.status == Status::Completed && !entry.rewatching) return none;
 
   // A bar that is too narrow keeps its numbers rather than the buttons
   const int size = bar.height();
-  if (bar.isEmpty() || bar.width() < size * 4) return {};
+  const int room = size + std::max(3, size / 4);
+  if (bar.isEmpty() || bar.width() < room * 2 + size * 3) return none;
 
-  EpisodeButtonLayout layout;
+  EpisodeButtonLayout layout{.bar = bar.adjusted(room, 0, -room, 0)};
   if (entry.watched_episodes > 0) {
     layout.minus = QRect{bar.left(), bar.top(), size, size};
   }

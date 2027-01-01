@@ -162,8 +162,12 @@ void ListItemDelegateCards::paint(QPainter* painter, const QStyleOptionViewItem&
   if (entry) {
     auto progressOptions = opt;
     progressOptions.rect = progressBarRect(rect, option.widget);
+    if (m_episodeButtons) {
+      // Not translucent, as a sign would be lost on a busy poster
+      progressOptions.rect =
+          m_episodeButtons->paint(painter, progressOptions, index, opt.palette.button());
+    }
     paintProgressBar(painter, progressOptions, item, entry);
-    if (m_episodeButtons) m_episodeButtons->paint(painter, progressOptions, index);
   }
 
   rect.adjust(px(posterWidth), 0, 0, 0);

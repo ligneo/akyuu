@@ -53,10 +53,10 @@ EpisodeButtons::EpisodeButtons(QAbstractItemView* view, BarRect barRect)
   connect(m_view->selectionModel(), &QItemSelectionModel::selectionChanged, this, update);
 }
 
-void EpisodeButtons::paint(QPainter* painter, const QStyleOption& option,
-                           const QModelIndex& index) const {
+QRect EpisodeButtons::paint(QPainter* painter, const QStyleOption& option, const QModelIndex& index,
+                            const QBrush& fill) const {
   const auto hot = hotIndex();
-  if (!hot.isValid() || hot.row() != index.row()) return;
+  if (!hot.isValid() || hot.row() != index.row()) return option.rect;
 
   const auto layout = layoutFor(index);
   const int pointed = m_pointer ? layout.stepAt(*m_pointer) : 0;
@@ -71,16 +71,15 @@ void EpisodeButtons::paint(QPainter* painter, const QStyleOption& option,
     if (rect.isEmpty()) return;
     const bool isPointed = pointed == step;
 
-    // As round as the ends of the bar, see `paintProgressBar`
-    const auto radius = theme.cornerRadius(std::min(6.0, rect.height() / 2.0));
+    const auto radius = theme.cornerRadius(rect.height() / 2.0);
     painter->setRenderHint(QPainter::Antialiasing, true);
-    painter->setBrush(isPointed ? palette.accent() : option.palette.button());
+    painter->setBrush(isPointed ? palette.accent() : fill);
     painter->drawRoundedRect(rect, radius, radius);
 
     // The sign is made of whole pixels, so that it is as sharp as the text
     const int thickness = std::max(1, rect.height() / 9);
     const int length = std::max(5, rect.height() / 2 / 2 * 2 + thickness % 2);
-    const auto color = isPointed ? palette.highlightedText() : option.palette.buttonText();
+    const auto color = isPointed ? palette.highlightedText() : option.palette.text();
     const auto bar = [&rect](const int width, const int height) {
       return QRect{rect.left() + (rect.width() - width) / 2,
                    rect.top() + (rect.height() - height) / 2, width, height};
@@ -92,6 +91,7 @@ void EpisodeButtons::paint(QPainter* painter, const QStyleOption& option,
 
   paintButton(layout.minus, -1);
   paintButton(layout.plus, 1);
+  return layout.bar;
 }
 
 bool EpisodeButtons::eventFilter(QObject* object, QEvent* event) {
@@ -163,9 +163,10 @@ EpisodeButtonLayout EpisodeButtons::layoutFor(const QModelIndex& index) const {
       index.data(static_cast<int>(AnimeListItemDataRole::Anime)).value<const Anime*>();
   const auto entry =
       index.data(static_cast<int>(AnimeListItemDataRole::ListEntry)).value<const ListEntry*>();
-  if (!item || !entry) return {};
+  const auto bar = m_barRect(index);
+  if (!item || !entry) return {.bar = bar};
 
-  return episodeButtonLayout(m_barRect(index), *entry, item->episode_count);
+  return episodeButtonLayout(bar, *entry, item->episode_count);
 }
 
 EpisodeButtons::Button EpisodeButtons::buttonAt(const QPoint& pos) const {

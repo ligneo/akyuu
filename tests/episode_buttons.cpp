@@ -62,13 +62,24 @@ int main() {
   requireButtons({.watched_episodes = 5, .status = Status::Watching, .pending_delete = true}, 12,
                  false, false, "an anime being removed should have no buttons");
 
-  // Squares at the two ends of the bar, inside it
+  // Squares at the two ends, with the bar between them
   const Entry entry{.watched_episodes = 5, .status = Status::Watching};
   const QRect bar{100, 50, 200, 18};
   const auto layout = gui::episodeButtonLayout(bar, entry, 12);
   require(layout.minus == QRect(100, 50, 18, 18), "the minus should be at the left end");
   require(layout.plus == QRect(282, 50, 18, 18), "the plus should be at the right end");
-  require(bar.contains(layout.minus) && bar.contains(layout.plus), "both should be in the bar");
+  require(layout.bar == QRect(122, 50, 156, 18), "the bar should keep clear of both buttons");
+
+  // The bar stays where it is when the first or the last episode takes a button away
+  const auto barAt = [&bar](const Entry& entry) {
+    return gui::episodeButtonLayout(bar, entry, 12).bar;
+  };
+  require(barAt({.watched_episodes = 0, .status = Status::Watching}) == layout.bar,
+          "the bar should not grow over the place of the minus");
+  require(barAt({.watched_episodes = 12, .status = Status::Watching}) == layout.bar,
+          "the bar should not grow over the place of the plus");
+  require(barAt({.watched_episodes = 5, .status = Status::Dropped}) == bar,
+          "without buttons the bar should be whole");
 
   require(layout.stepAt({100, 50}) == -1, "the first pixel should be on the minus");
   require(layout.stepAt({117, 67}) == -1, "the last pixel of the minus should be on it");
@@ -80,8 +91,10 @@ int main() {
   require(gui::EpisodeButtonLayout{}.stepAt({0, 0}) == 0, "hidden buttons should not be hit");
 
   // Too narrow for the numbers and the buttons, and a hidden column
-  require(gui::episodeButtonLayout({0, 0, 60, 18}, entry, 12).plus.isEmpty(),
+  require(gui::episodeButtonLayout({0, 0, 90, 18}, entry, 12).plus.isEmpty(),
           "a narrow bar should have no buttons");
+  require(gui::episodeButtonLayout({0, 0, 90, 18}, entry, 12).bar.width() == 90,
+          "a narrow bar should be whole");
   require(gui::episodeButtonLayout({}, entry, 12).plus.isEmpty(),
           "a hidden bar should have no buttons");
 

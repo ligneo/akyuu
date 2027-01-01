@@ -149,8 +149,12 @@ void ListItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
           index.data(static_cast<int>(AnimeListItemDataRole::ListEntry)).value<const ListEntry*>();
       QStyleOptionViewItem progressOption = opt;
       progressOption.rect = progressBarRect(option.rect, index, option.widget);
+      if (m_episodeButtons) {
+        // About as faint as the empty part of the bar
+        const auto fill = theme.isDark() ? QColor{255, 255, 255, 32} : QColor{0, 0, 0, 24};
+        progressOption.rect = m_episodeButtons->paint(painter, progressOption, index, fill);
+      }
       paintProgressBar(painter, progressOption, anime, entry, /*textOutside=*/false);
-      if (m_episodeButtons) m_episodeButtons->paint(painter, progressOption, index);
       return;
     }
   }

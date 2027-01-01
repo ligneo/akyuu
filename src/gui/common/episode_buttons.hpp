@@ -19,6 +19,7 @@
 #pragma once
 
 #include <QAbstractItemView>
+#include <QBrush>
 #include <QElapsedTimer>
 #include <QObject>
 #include <QPersistentModelIndex>
@@ -44,7 +45,10 @@ public:
   EpisodeButtons(QAbstractItemView* view, BarRect barRect);
   ~EpisodeButtons() = default;
 
-  void paint(QPainter* painter, const QStyleOption& option, const QModelIndex& index) const;
+  // Fills the buttons with `fill` until they are pointed at. Returns what they leave for the
+  // progress bar, which is all of it on the other rows.
+  QRect paint(QPainter* painter, const QStyleOption& option, const QModelIndex& index,
+              const QBrush& fill) const;
 
 signals:
   void clicked(const QModelIndex& index, const int step);
