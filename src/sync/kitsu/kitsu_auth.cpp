@@ -59,6 +59,17 @@ void applyUser(const QJsonObject& user) {
 
 }  // namespace
 
+QNetworkRequest Service::apiRequest(const QString& path, const QUrlQuery& query) {
+  // The account can change between two requests, and its token with it
+  const auto token = akyuu::accounts.kitsuAccessToken();
+  if (token.empty()) {
+    api_.clearBearerToken();
+  } else {
+    api_.setBearerToken(QByteArray::fromStdString(token));
+  }
+  return api_.createRequest(path, query);
+}
+
 bool Service::retryOnTokenExpiry(QRestReply& reply, std::function<void()> retry) {
   if (!isTokenExpired(reply)) return false;
   refreshAccessToken(std::move(retry));
@@ -100,7 +111,6 @@ void Service::authenticateUser() {
     const auto accessToken = root["access_token"].toString();
     akyuu::accounts.setKitsuAccessToken(accessToken.toStdString());
     akyuu::accounts.setKitsuRefreshToken(root["refresh_token"].toString().toStdString());
-    api_.setBearerToken(accessToken.toUtf8());
 
     // Kitsu's token response doesn't include user information, so we need to make an additional
     // request to resolve it.
@@ -147,7 +157,6 @@ void Service::refreshAccessToken(std::function<void()> onSuccess) {
     const auto accessToken = root["access_token"].toString();
     akyuu::accounts.setKitsuAccessToken(accessToken.toStdString());
     akyuu::accounts.setKitsuRefreshToken(root["refresh_token"].toString().toStdString());
-    api_.setBearerToken(accessToken.toUtf8());
 
     if (onSuccess) onSuccess();
   };
@@ -192,25 +201,24 @@ void Service::resolveUser(std::function<void()> onSuccess) {
     if (onSuccess) onSuccess();
   };
 
-  manager_.get(api_.createRequest(u"/users"_s, query), this, callback);
+  manager_.get(apiRequest(u"/users"_s, query), this, callback);
 }
 
 void Service::refreshUser() {
   const bool authenticated = !akyuu::accounts.kitsuAccessToken().empty();
   if (!authenticated && akyuu::accounts.kitsuUsername().empty()) return;
 
-  manager_.get(api_.createRequest(u"/users"_s, userQuery(authenticated)), this,
-               [this](QRestReply& reply) {
-                 if (isError(reply)) {
-                   qWarning("Could not refresh the user: %s", qPrintable(reply.errorString()));
-                   return;
-                 }
-                 const auto json = reply.readJson();
-                 const auto data = json ? json->object()["data"].toArray() : QJsonArray{};
-                 if (data.isEmpty()) return;
-                 applyUser(data.first().toObject());
-                 emit userRefreshed();
-               });
+  manager_.get(apiRequest(u"/users"_s, userQuery(authenticated)), this, [this](QRestReply& reply) {
+    if (isError(reply)) {
+      qWarning("Could not refresh the user: %s", qPrintable(reply.errorString()));
+      return;
+    }
+    const auto json = reply.readJson();
+    const auto data = json ? json->object()["data"].toArray() : QJsonArray{};
+    if (data.isEmpty()) return;
+    applyUser(data.first().toObject());
+    emit userRefreshed();
+  });
 }
 
 }  // namespace services::kitsu

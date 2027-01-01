@@ -308,7 +308,8 @@ bool willAuthenticate() {
     case ServiceId::MyAnimeList:
       return !akyuu::accounts.myanimelistAccessToken().empty();
     case ServiceId::Kitsu:
-      return !akyuu::accounts.kitsuAccessToken().empty();
+      // Signing in takes the password, and the token only comes after it
+      return !akyuu::accounts.kitsuPassword().empty();
     case ServiceId::AniList:
       return !akyuu::accounts.anilistToken().empty();
     case ServiceId::Unknown:
