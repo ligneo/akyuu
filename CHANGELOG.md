@@ -72,6 +72,10 @@ Happy new year!
 - An anime that was removed from the list is left out of the exported list, the statistics and the
   profile right away. It stayed in them until the service had removed it too.
 - The Markdown export uses the title language of the settings.
+- Notes of a MyAnimeList entry show `&` and quotes as they were written. They came as `&amp;` and
+  `&quot;`, and editing them saved it that way.
+- The synopsis keeps its paragraphs with MyAnimeList and Kitsu, and the cards show its special
+  characters.
 - Synchronizing with Kitsu no longer removes the genres, producers and synopsis of the anime in the
   list. The genres of search results and seasons are there as well.
 - Signing in to Kitsu works with only the e-mail address and the password, as after an import from

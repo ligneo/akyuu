@@ -35,6 +35,15 @@ void require(const QString& input, const QString& expected) {
   std::exit(EXIT_FAILURE);
 }
 
+void requireDecoded(const QString& input, const QString& expected) {
+  QString text = input;
+  decodeHtmlEntities(text);
+  if (text == expected) return;
+  std::cerr << "decodeHtmlEntities(\"" << input.toStdString() << "\") gave \"" << text.toStdString()
+            << "\", expected \"" << expected.toStdString() << "\"\n";
+  std::exit(EXIT_FAILURE);
+}
+
 }  // namespace
 
 int main() {
@@ -44,5 +53,13 @@ int main() {
   require(u"<BR>Upper<I>case</I>"_s, u"Uppercase"_s);
   require(u"line<br />break"_s, u"linebreak"_s);
   require(u"no tags at all"_s, u"no tags at all"_s);
+
+  requireDecoded(u"Tom &amp; Jerry &lt;3\n&quot;it&#039;s&quot; &#x41;"_s,
+                 u"Tom & Jerry <3\n\"it's\" A"_s);
+  requireDecoded(u"&amp;lt; stays as it was written"_s, u"&lt; stays as it was written"_s);
+  requireDecoded(u"&#20845;&#36562;&#23798; &#x1F600;"_s, u"\u516D\u8ED2\u5CF6 \U0001F600"_s);
+  requireDecoded(u"R&D; a & b; &unknown; &#0; &#xFFFFFF; &"_s,
+                 u"R&D; a & b; &unknown; &#0; &#xFFFFFF; &"_s);
+
   return EXIT_SUCCESS;
 }

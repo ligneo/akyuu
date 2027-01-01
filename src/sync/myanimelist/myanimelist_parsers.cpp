@@ -91,6 +91,13 @@ anime::Type parseType(const QString& value) {
   return table.value(value.toLower(), Type::Unknown);
 }
 
+// Notes come with the HTML entities that the website shows them with, and would be sent back with
+// them when they are edited
+std::string parseListNotes(QString value) {
+  decodeHtmlEntities(value);
+  return value.toStdString();
+}
+
 std::time_t parseListLastUpdated(const QString& value) {
   return QDateTime::fromString(value, Qt::DateFormat::ISODate).toSecsSinceEpoch();
 }
@@ -172,7 +179,7 @@ std::optional<anime::list::Entry> parseListEntry(const QJsonValue& json, const i
       .date_started = parseFuzzyDate(json["start_date"].toString()),
       .date_completed = parseFuzzyDate(json["finish_date"].toString()),
       .last_updated = parseListLastUpdated(json["updated_at"].toString()),
-      .notes = json["comments"].toString().toStdString(),
+      .notes = parseListNotes(json["comments"].toString()),
   };
 }
 

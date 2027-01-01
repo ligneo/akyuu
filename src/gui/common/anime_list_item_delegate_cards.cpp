@@ -243,6 +243,7 @@ void ListItemDelegateCards::paint(QPainter* painter, const QStyleOptionViewItem&
     QString synopsis = QString::fromStdString(item->synopsis);
     synopsis.replace("<br>", "\n");
     removeHtmlTags(synopsis);
+    decodeHtmlEntities(synopsis);
     synopsis = synopsis.simplified();
     // The synopsis of an adult title says as much as its cover
     if (blurred) synopsis = tr("Click to reveal the cover and the synopsis.");

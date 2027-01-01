@@ -19,6 +19,7 @@
 
 #include "string.hpp"
 
+#include <QHash>
 #include <QRegularExpression>
 #include <nstd/string.hpp>
 #include <ranges>
@@ -26,6 +27,30 @@
 int compareStrings(const std::string_view a, const std::string_view b,
                    Qt::CaseSensitivity caseSensitivity) {
   return QString::fromUtf8(a).compare(QString::fromUtf8(b), caseSensitivity);
+}
+
+void decodeHtmlEntities(QString& str) {
+  static const QHash<QString, char16_t> names{
+      {u"amp"_s, u'&'},        {u"lt"_s, u'<'},          {u"gt"_s, u'>'},
+      {u"quot"_s, u'"'},       {u"apos"_s, u'\''},       {u"nbsp"_s, u'\u00A0'},
+      {u"ndash"_s, u'\u2013'}, {u"mdash"_s, u'\u2014'},  {u"hellip"_s, u'\u2026'},
+      {u"lsquo"_s, u'\u2018'}, {u"rsquo"_s, u'\u2019'},  {u"ldquo"_s, u'\u201C'},
+      {u"rdquo"_s, u'\u201D'}, {u"eacute"_s, u'\u00E9'}, {u"Eacute"_s, u'\u00C9'},
+  };
+  static const QRegularExpression re{
+      u"&(?:#(\\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|([A-Za-z]{2,8}));"_s};
+
+  // Each one is decoded once, so that `&amp;lt;` remains as the `&lt;` that was written
+  qsizetype pos = 0;
+  for (auto match = re.match(str); match.hasMatch(); match = re.match(str, pos)) {
+    const char32_t code = match.hasCaptured(1)   ? match.capturedView(1).toUInt()
+                          : match.hasCaptured(2) ? match.capturedView(2).toUInt(nullptr, 16)
+                                                 : names.value(match.captured(3));
+    const bool isValid = code > 0 && code <= QChar::LastValidCodePoint && !QChar::isSurrogate(code);
+    const auto text = isValid ? QString::fromUcs4(&code, 1) : match.captured();
+    str.replace(match.capturedStart(), match.capturedLength(), text);
+    pos = match.capturedStart() + text.size();
+  }
 }
 
 QString joinStrings(const std::vector<std::string>& list, QString placeholder) {

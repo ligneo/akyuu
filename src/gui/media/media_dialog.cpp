@@ -327,7 +327,9 @@ void MediaDialog::initDetails() {
                             get_row_label(joinStrings(m_anime.producers)));
   }
 
-  const auto synopsis = QString::fromStdString(m_anime.synopsis);
+  auto synopsis = QString::fromStdString(m_anime.synopsis);
+  // AniList marks the line breaks, and the other services send plain text
+  if (!synopsis.contains(u"<br"_s, Qt::CaseInsensitive)) synopsis.replace(u'\n', u"<br>"_s);
 
   ui_->synopsisHeader->setHidden(synopsis.isEmpty());
 

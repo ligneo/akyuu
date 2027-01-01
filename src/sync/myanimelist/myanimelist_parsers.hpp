@@ -48,6 +48,7 @@ base::FuzzyDate parseFuzzyDate(const QString& value);
 int parseEpisodeLength(int value);
 anime::Status parseStatus(const QString& value);
 anime::Type parseType(const QString& value);
+std::string parseListNotes(QString value);
 std::time_t parseListLastUpdated(const QString& value);
 int parseListScore(int value);
 anime::list::Status parseListStatus(const QString& value);

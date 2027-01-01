@@ -1,6 +1,7 @@
 /**
  * Akyuu
  * Copyright (C) 2010-2026, Eren Okka
+ * Copyright (C) 2026, cenky <cenkkgl@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -28,6 +29,7 @@ using namespace Qt::Literals::StringLiterals;
 
 int compareStrings(const std::string_view a, const std::string_view b,
                    Qt::CaseSensitivity caseSensitivity = Qt::CaseSensitive);
+void decodeHtmlEntities(QString& str);
 QString joinStrings(const std::vector<std::string>& list, QString placeholder = "?");
 void removeHtmlTags(QString& str);
 QString& replaceWholeWord(QString& str, const QString& before, const QString& after);
