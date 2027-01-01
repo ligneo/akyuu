@@ -141,9 +141,13 @@ struct Identity {
 };
 
 std::optional<Identity> resolve(const Episode& episode, const anime::Details& item) {
-  if (isValidEpisodeNumber(episode, item)) return Identity{.item = &item};
-
   const auto range = episode.episodeNumberRange();
+  const auto redirect = range ? findRedirection(item.id, *range) : std::nullopt;
+
+  // Without an episode count any number goes, so what is known about its sequel comes first
+  const bool isSequel = redirect && item.episode_count < 1;
+  if (!isSequel && isValidEpisodeNumber(episode, item)) return Identity{.item = &item};
+
   if (!range) {
     // Some films are listed with an episode for each of their parts, and released as a single file
     if (item.type != anime::Type::Movie || episode.contains(anitomy::ElementKind::Part)) {
@@ -152,7 +156,6 @@ std::optional<Identity> resolve(const Episode& episode, const anime::Details& it
     return Identity{.item = &item, .episodeRange = std::pair{1, item.episode_count}};
   }
 
-  const auto redirect = findRedirection(item.id, *range);
   if (!redirect) return std::nullopt;
 
   // The episode keeps its number when nothing is known about the entry it belongs to

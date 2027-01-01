@@ -33,6 +33,8 @@ Happy new year!
 - An episode plays after its file was moved within the library, and so do films without a number and
   sequels that are numbered on from the first season. Now Playing says when there is no such file.
   Nothing happened in these cases until the next scan.
+- The folder that is made for an anime on download no longer ends with a period, as for `Bakuman.`.
+  Windows drops it, so the folder was not found again.
 - The episodes in a folder that was set for one anime outside the library folders are still known
   after all folders are scanned.
 - `man akyuu` describes the command line options and where the data is kept.
@@ -46,6 +48,8 @@ Happy new year!
   `Hunter x Hunter (2011) - 05` was counted for the series of 1999, `K-ON! - 05` for the second
   season, and `One Piece - 1100` for the remake that has not started yet. When nothing tells two of
   them apart, neither is taken, and the right one can be chosen by hand.
+- Episodes that are numbered on from the first season are counted for the sequel when the episode
+  count of the first one is not known as well.
 - Releases of a whole season such as `[Group] Gin no Saji 2 [BD]` are no longer taken for the second
   episode of the first season.
 - More titles are found: ones with a part, a name after a dash or a technical word in them, such as
