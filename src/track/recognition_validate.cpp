@@ -25,25 +25,29 @@
 #include "base/string.hpp"
 #include "media/anime.hpp"
 #include "track/episode.hpp"
+#include "track/recognition.hpp"
 
 namespace track::recognition {
 
 bool isValidEpisodeType(const Episode& episode) {
-  const auto values = episode.elements(anitomy::ElementKind::Type);
+  const auto isEpisodeType = [&episode](const anitomy::Element& element) {
+    if (element.kind != anitomy::ElementKind::Type) return false;
 
-  const auto isEpisodeTypeKeyword = [](const std::string& value) {
     // Matches Anitomy's keywords for `KeywordKind::EpisodeType`.
     // @TODO: Remove strings if Anitomy exposes `ElementKind::EpisodeType`.
     static const std::vector<std::string> keywords{
         "op", "opening", "ncop", "ed", "ending", "nced", "preview", "pv",
     };
 
-    return std::ranges::any_of(keywords, [&value](const std::string& keyword) {
-      return compareStrings(value, keyword, Qt::CaseInsensitive) == 0;
+    const bool isKeyword = std::ranges::any_of(keywords, [&element](const std::string& keyword) {
+      return compareStrings(element.value, keyword, Qt::CaseInsensitive) == 0;
     });
+
+    // A title can have the word as well (e.g. `My Unique Skill Makes Me OP even at Level 1`)
+    return isKeyword && !isInTitle(episode, element);
   };
 
-  return std::ranges::none_of(values, isEpisodeTypeKeyword);
+  return std::ranges::none_of(episode.elements(), isEpisodeType);
 }
 
 bool isValidEpisodeNumber(const Episode& episode, const anime::Details& item) {

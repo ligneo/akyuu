@@ -18,8 +18,11 @@
 
 #include "recognition_cache.hpp"
 
+#include <QRegularExpression>
+#include <algorithm>
 #include <format>
 
+#include "base/string.hpp"
 #include "media/anime_db.hpp"
 #include "track/recognition.hpp"
 #include "track/recognition_normalize.hpp"
@@ -62,13 +65,15 @@ void Cache::add(const anime::Details& item) {
     if (normalized.empty()) return;
 
     auto& matches = titles_[normalized].matches;
-    const auto it = matches.find(item.id);
+    const auto punctuation = titlePunctuation(title);
+    const auto it = std::ranges::find_if(matches, [&](const Data::Match& match) {
+      return match.id == item.id && match.punctuation == punctuation;
+    });
 
     if (it != matches.end()) {
-      auto& match = it->second;
-      if (match.weight < weight) match.weight = weight;
+      it->weight = std::max(it->weight, weight);
     } else {
-      matches.emplace(item.id, Data::Match{item.id, weight});
+      matches.push_back({.id = item.id, .weight = weight, .punctuation = punctuation});
     }
   };
 
@@ -92,6 +97,14 @@ void Cache::add(const anime::Details& item) {
     }
   }
 
+  // Main titles without the year that tells them apart (e.g. `Hunter x Hunter (2011)`), because
+  // most file names leave it out
+  for (const auto& title : {item.titles.romaji, item.titles.english}) {
+    static const QRegularExpression year{u" \\((?:19|20)\\d{2}\\)"_s};
+    const auto text = QString::fromStdString(title);
+    if (text.contains(year)) add(QString{text}.remove(year).toStdString(), 0.5f);
+  }
+
   // Synonyms
   for (const auto& synonym : item.titles.synonyms) {
     add(synonym, 0.5f);
@@ -100,7 +113,7 @@ void Cache::add(const anime::Details& item) {
 
 void Cache::remove(const anime::Details& item) {
   for (auto& [_, data] : titles_) {
-    data.matches.erase(item.id);
+    std::erase_if(data.matches, [&item](const Data::Match& match) { return match.id == item.id; });
   }
 }
 

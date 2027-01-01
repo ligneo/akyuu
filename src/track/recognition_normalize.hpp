@@ -25,6 +25,13 @@ namespace track::recognition {
 
 std::string normalize(std::string title);
 
+// What `normalize()` leaves out besides spaces. It is the only difference between the titles of
+// some seasons (e.g. `K-ON!` and `K-ON!!`).
+QString titlePunctuation(const std::string& title);
+
+// How many characters have to be added or removed to turn one into the other
+int punctuationDistance(const QString& a, const QString& b);
+
 void erasePunctuation(QString& str);
 void normalizeOrdinalNumbers(QString& str);
 void normalizeRomanNumbers(QString& str);

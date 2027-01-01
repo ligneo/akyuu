@@ -45,10 +45,15 @@ std::string lookupTitle(const Episode& episode);
 struct TitleCandidate {
   std::string title;
   std::vector<anime::Type> types{};  // what the entry has to be, or empty for anything
+  int year = 0;                      // when the entry has to have aired, or 0 for anytime
+  bool hasNumber = false;            // whether what looks like an episode number is a part of it
 };
 
 // The titles that an episode can be listed as, in the order to look them up
 std::vector<TitleCandidate> titleCandidates(const Episode& episode);
+
+// Whether the element was found in the title, which then still has it (e.g. `Special A`)
+bool isInTitle(const Episode& episode, const anitomy::Element& element);
 
 // Whether the episode is numbered among the specials of a series (e.g. `Title S00E02`)
 bool isSpecialSeason(const Episode& episode);

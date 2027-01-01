@@ -19,10 +19,12 @@
 #pragma once
 
 #include <QObject>
+#include <QString>
 #include <optional>
 #include <set>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 namespace anime {
 struct Details;
@@ -41,9 +43,11 @@ public:
     struct Match {
       int id;
       float weight;
+      QString punctuation{};
     };
 
-    std::unordered_map<int, Match> matches;
+    // An anime has a match for each of its titles that differ only in punctuation
+    std::vector<Match> matches;
   };
 
   bool empty() const;

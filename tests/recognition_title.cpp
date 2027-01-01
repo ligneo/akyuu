@@ -22,17 +22,37 @@
 
 #include "track/episode.hpp"
 #include "track/recognition.hpp"
+#include "track/recognition_normalize.hpp"
+#include "track/recognition_validate.hpp"
 
 namespace {
 
 using track::Episode;
+using track::recognition::isValidEpisodeType;
 using track::recognition::lookupTitle;
+using track::recognition::punctuationDistance;
+using track::recognition::titlePunctuation;
 
 Episode parse(const std::string& name) {
   Episode episode;
   auto elements = anitomy::parse(name);
   episode.setElements(elements);
   return episode;
+}
+
+// Every title that is looked up, in order, with the year that the entry needs to have
+std::string allCandidates(const std::string& name) {
+  auto episode = parse(name);
+  episode.setSource(name);
+
+  std::string text;
+  for (const auto& candidate : track::recognition::titleCandidates(episode)) {
+    if (!text.empty()) text += " | ";
+    text += candidate.title;
+    if (candidate.year) text += " <" + std::to_string(candidate.year) + ">";
+    if (candidate.hasNumber) text += " #";
+  }
+  return text;
 }
 
 // The last title that is looked up, with the types that the entry can have
@@ -121,6 +141,44 @@ int main() {
           "a special without a type should not be looked up as the series");
   require(lastCandidate("[Group] Title S2 - 05 [1080p].mkv"), "Title Season 2",
           "a later season should not fall back to the first one");
+
+  // Anime that share their title are told apart by the year.
+  require(allCandidates("[Group] Title (2011) - 05 [1080p].mkv"),
+          "Title (2011) | Title <2011> | Title <2011>",
+          "the year should be looked up with the title");
+  require(allCandidates("Title (2019) - S02E05.mkv"),
+          "Title (2019) Season 2 | Title Season 2 | Title Season 2",
+          "the year and the title alone should not find the first season of a sequel");
+
+  // Some titles are taken for more than a title.
+  require(allCandidates("[Group] Film Part 1 - Name [1080p].mkv"), "Film | Film Part 1 - Name",
+          "a film should be looked up with its part and name");
+  require(allCandidates("[Group] Title 2 (2014) [BD 1080p]"), "Title 2 <2014> #",
+          "the number of a whole season should not be taken for an episode");
+  require(allCandidates("[Group] Title - 05 [1080p]"), "Title | Title | Title - 05 #",
+          "the number of an episode should not come first as a part of the title");
+  require(allCandidates("[Group] Title Final Season - 05 [1080p].mkv"),
+          "Title Final Season | Title Final Season | Title Final Season - 05 #",
+          "a technical word in the title should not end it");
+
+  // The words that stand for an opening can be in a title as well.
+  require(isValidEpisodeType(parse("[Group] Title Makes Me OP at Level 1 - 05 [1080p].mkv")) ? "yes"
+                                                                                             : "no",
+          "yes", "a word in the title should not make an opening of the episode");
+  require(isValidEpisodeType(parse("[Group] Title - NCOP1 [1080p].mkv")) ? "yes" : "no", "no",
+          "an opening should not be taken for an episode");
+
+  // Seasons can differ only in the punctuation of their title.
+  const auto distance = [](const std::string& a, const std::string& b) {
+    return std::to_string(punctuationDistance(titlePunctuation(a), titlePunctuation(b)));
+  };
+  require(distance("K-ON!!", "K-ON!!"), "0", "the same title should have no distance");
+  require(distance("K-ON!", "K-ON!!"), "1", "an exclamation mark should count");
+  require(distance("Title: Name \u266D", "Title Name \u266D"), "1",
+          "a left out colon should count once");
+  require(distance("Title: Name", "Title Name \u266D"), "2",
+          "another character should count more than a left out one");
+  require(distance("The Title (TV)", "title"), "0", "words should not count");
 
   // A redirection replaces the episode, which should not move it before the part.
   auto redirected = parse("[Group] Title Part 2 - 14 [1080p].mkv");

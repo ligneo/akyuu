@@ -23,14 +23,20 @@
 
 #include <QList>
 #include <QString>
+#include <algorithm>
 #include <cstdlib>
+#include <numeric>
 #include <ranges>
+#include <utility>
+#include <vector>
 
 #include "base/string.hpp"
 
 namespace track::recognition {
 
-std::string normalize(std::string title) {
+namespace {
+
+QString normalizeWords(const std::string& title) {
   auto str = QString::fromStdString(title);
 
   normalizeRomanNumbers(str);
@@ -53,25 +59,53 @@ std::string normalize(std::string title) {
   replaceWholeWord(str, "special", "sp");
   replaceWholeWord(str, "(tv)", "");
 
-  str = str.simplified();
+  return str.simplified();
+}
+
+bool isPunctuation(const QChar c) {
+  // Control codes, white-space and punctuation characters
+  if (c.unicode() <= 0xFF && !c.isLetterOrNumber()) return true;
+  // Unicode stars, hearts, notes, etc.
+  if (c.unicode() > 0x2000 && c.unicode() < 0x2767) return true;
+  // Valid character
+  return false;
+}
+
+}  // namespace
+
+std::string normalize(std::string title) {
+  auto str = normalizeWords(title);
   erasePunctuation(str);
 
   return str.toStdString();
 }
 
+QString titlePunctuation(const std::string& title) {
+  auto str = normalizeWords(title);
+  str.removeIf([](const QChar c) { return !isPunctuation(c) || c.isSpace(); });
+
+  return str;
+}
+
+int punctuationDistance(const QString& a, const QString& b) {
+  std::vector<int> row(b.size() + 1);
+  std::iota(row.begin(), row.end(), 0);
+
+  for (qsizetype i = 0; i < a.size(); ++i) {
+    int diagonal = std::exchange(row[0], static_cast<int>(i) + 1);
+    for (qsizetype j = 0; j < b.size(); ++j) {
+      const int distance = a[i] == b[j] ? diagonal : std::min(row[j], row[j + 1]) + 1;
+      diagonal = std::exchange(row[j + 1], distance);
+    }
+  }
+
+  return row.back();
+}
+
 /////////////////////////////////////////////////////////////////////////////////
 
 void erasePunctuation(QString& str) {
-  static constexpr auto is_removable = [&](const QChar& c) {
-    // Control codes, white-space and punctuation characters
-    if (c.unicode() <= 0xFF && !c.isLetterOrNumber()) return true;
-    // Unicode stars, hearts, notes, etc.
-    if (c.unicode() > 0x2000 && c.unicode() < 0x2767) return true;
-    // Valid character
-    return false;
-  };
-
-  str.removeIf(is_removable);
+  str.removeIf(isPunctuation);
 }
 
 void normalizeOrdinalNumbers(QString& str) {

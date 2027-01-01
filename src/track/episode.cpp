@@ -74,6 +74,14 @@ void Episode::setEpisodeNumberRange(const std::pair<int, int>& range) {
   }
 }
 
+const std::string& Episode::source() const noexcept {
+  return source_;
+}
+
+void Episode::setSource(const std::string& source) {
+  source_ = source;
+}
+
 const std::vector<anitomy::Element>& Episode::elements() const noexcept {
   return elements_;
 }

@@ -37,6 +37,10 @@ public:
   std::optional<std::pair<int, int>> episodeNumberRange() const;
   void setEpisodeNumberRange(const std::pair<int, int>& range);
 
+  // The text that the elements were found in, which their positions refer to
+  const std::string& source() const noexcept;
+  void setSource(const std::string& source);
+
   const std::vector<anitomy::Element>& elements() const noexcept;
   void setElements(std::vector<anitomy::Element>& elements);
 
@@ -51,6 +55,7 @@ private:
   auto find(const anitomy::ElementKind kind) const;
 
   int anime_id_;
+  std::string source_;
   std::vector<anitomy::Element> elements_;
 };
 

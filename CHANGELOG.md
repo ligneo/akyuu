@@ -37,6 +37,15 @@ Happy new year!
 - A special such as `Hyouka - S00E01` is no longer counted as an episode of the series itself.
 - More release names are read right: `Ranma 1-2 2024 S03E12` was taken for episodes 1 to 12, and
   `S06E32 [Episode 83]` for episodes 32 to 83. The title keeps its number in `Memories Off 3.5 - 04`.
+- Anime whose titles are nearly the same are told apart by the year and the punctuation, as in v1.
+  `Hunter x Hunter (2011) - 05` was counted for the series of 1999, `K-ON! - 05` for the second
+  season, and `One Piece - 1100` for the remake that has not started yet. When nothing tells two of
+  them apart, neither is taken, and the right one can be chosen by hand.
+- Releases of a whole season such as `[Group] Gin no Saji 2 [BD]` are no longer taken for the second
+  episode of the first season.
+- More titles are found: ones with a part, a name after a dash or a technical word in them, such as
+  `Kizumonogatari Part 1 - Tekketsu-hen`, and ones that start with a bracket or a number, such as
+  `[Oshi no Ko] - 01`.
 - A special, OVA or film of the first season is recognized by its type: `Title Special.mkv` finds
   the special listed as `Title (TV Special)` on MyAnimeList, or as plain `Title` on AniList (#17).
   `Title - 01 (OVA)` is no longer counted as the first episode of the series.
