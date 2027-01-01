@@ -69,6 +69,8 @@ Happy new year!
   is close to that of an anime.
 - Recent versions of Firefox are detected again on Windows, and so are Waterfox and Zen Browser in
   private browsing.
+- On Windows, an episode in a browser keeps playing for Akyuu while another tab is selected, as in
+  v1. It was taken for closed, and the list was not updated.
 - An anime that was removed from the list is left out of the exported list, the statistics and the
   profile right away. It stayed in them until the service had removed it too.
 - The Markdown export uses the title language of the settings.

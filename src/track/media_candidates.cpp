@@ -21,6 +21,7 @@
 #include <QFileInfo>
 #include <QSet>
 #include <algorithm>
+#include <string_view>
 #include <tuple>
 
 using namespace Qt::Literals::StringLiterals;
@@ -91,6 +92,20 @@ bool isAudioFile(const std::string& path) {
       u"opus"_s, u"tak"_s, u"tta"_s,  u"wav"_s,  u"wma"_s, u"wv"_s,
   };
   return extensions.contains(QFileInfo{QString::fromStdString(path)}.suffix().toLower());
+}
+
+bool hasTab(const anisthesia::Result& result, const std::string& pageTitle) {
+  if (pageTitle.empty()) return false;
+
+  return std::ranges::any_of(result.media, [&pageTitle](const anisthesia::Media& media) {
+    return std::ranges::any_of(media.information, [&pageTitle](const auto& information) {
+      if (information.type != anisthesia::MediaInfoType::Tab) return false;
+      if (!information.value.starts_with(pageTitle)) return false;
+      // Chrome adds the state of the tab (e.g. ` - Audio playing`), in the language of the user
+      const auto rest = std::string_view{information.value}.substr(pageTitle.size());
+      return rest.empty() || rest.starts_with(" - ");
+    });
+  });
 }
 
 std::vector<Candidate> orderCandidates(const std::vector<anisthesia::Result>& results,

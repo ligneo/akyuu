@@ -211,6 +211,15 @@ void Detection::poll() {
     return;
   }
 
+  // The episode goes on in its tab while another one is selected, as in v1
+  if (isMediaIdentified() && currentMedia_) {
+    const auto title = extractMediaFields(*currentMedia_).title;
+    const bool isOpen = std::ranges::any_of(results, [&](const anisthesia::Result& result) {
+      return result.id == currentPlayerId_ && hasTab(result, title);
+    });
+    if (isOpen) return;
+  }
+
   reset();
 }
 

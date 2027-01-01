@@ -167,6 +167,20 @@ int main() {
           "a session with an address of its own should stay a candidate");
   require(count(browser(11, {song, windowTitle})) == 1, "browsers are told apart by their tabs");
 
+  // Windows: the address and the title are those of the selected tab, which is another one now
+  const auto other = browser(
+      12, {piece(MediaInfoType::Title, "Mail"), piece(MediaInfoType::Url, "https://mail.test"),
+           piece(MediaInfoType::Tab, "Mail"),
+           piece(MediaInfoType::Tab, "Frieren - 05 - Audio playing")});
+  require(hasTab(other, "Frieren - 05"), "the episode should be found in its tab");
+  require(hasTab(browser(12, {piece(MediaInfoType::Tab, "Frieren - 05")}), "Frieren - 05"),
+          "a tab without a state should be found as well");
+  require(!hasTab(other, "Frieren - 0"), "a part of a title is another page");
+  require(!hasTab(other, "Frieren - 06"), "a closed tab should not be found");
+  require(!hasTab(other, ""), "a page without a title is not in any tab");
+  require(!hasTab(browser(12, {piece(MediaInfoType::Title, "Frieren - 05")}), "Frieren - 05"),
+          "only tabs should be looked at");
+
   require(isAudioFile("/music/a.flac") && !isAudioFile("/anime/a.mkv") && !isAudioFile("/flac"),
           "audio files are known by their extension");
 

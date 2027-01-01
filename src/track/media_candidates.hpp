@@ -39,6 +39,10 @@ bool isPaused(const anisthesia::Media& media);
 
 bool isAudioFile(const std::string& path);
 
+// Whether a browser still has the page open, when another tab of it is selected. Windows only tells
+// the address and the full title of the selected one.
+bool hasTab(const anisthesia::Result& result, const std::string& pageTitle);
+
 std::vector<Candidate> orderCandidates(const std::vector<anisthesia::Result>& results,
                                        const anisthesia::PlayerId& currentPlayerId,
                                        const std::optional<anisthesia::Media>& currentMedia);
