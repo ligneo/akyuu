@@ -13,6 +13,9 @@ Happy new year!
 - Importing from Taiga v1 with a MyAnimeList or Kitsu account reads the IDs of that service. An anime
   that v1 knew on more than one service could come in with the ID of another one, so that the wrong
   anime was in the list. A change that waited in the queue of v1 keeps the time it was made at.
+  The password of a Kitsu account is imported as it is. It came in encoded, and could not sign in.
+- Another Kitsu account that is entered while a different service is active is used when Kitsu is
+  selected. The previous account was used until then.
 - The Library page follows the library folders when they are changed in the settings. It showed the
   old ones until Akyuu was restarted.
 - The anime list and History are sorted again when the title language is changed.

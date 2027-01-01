@@ -260,9 +260,16 @@ void AccountsPage::save() {
   akyuu::accounts.setKitsuEmail(email);
   akyuu::accounts.setKitsuPassword(password);
 
+  // What was received for the previous account would otherwise be used when Kitsu is selected later
+  if (kitsuChanged) {
+    akyuu::accounts.setKitsuAccessToken({});
+    akyuu::accounts.setKitsuRefreshToken({});
+    akyuu::accounts.setKitsuUserId({});
+    akyuu::accounts.setKitsuAuthenticated(false);
+  }
+
   if (services::currentServiceId() == services::ServiceId::Kitsu && kitsuChanged &&
       !email.empty() && !password.empty()) {
-    akyuu::accounts.setKitsuAuthenticated(false);
     services::authenticateUser();
   } else if (service != previousService) {
     mainWindow()->ui()->actionSynchronize->trigger();
