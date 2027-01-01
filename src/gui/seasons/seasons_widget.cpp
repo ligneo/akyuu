@@ -307,8 +307,8 @@ void SeasonsWidget::initViewMenu() {
     actionGroup->addAction(action);
   }
 
-  // Adult here means what `anime::isNsfw` says: rated R18, or tagged Hentai when the service gives
-  // no age rating (AniList gives none).
+  // Adult here means what `anime::isNsfw` says: rated R18, which is what AniList marks as adult, or
+  // tagged Hentai when the service gives no age rating.
   m_viewMenu->addSeparator();
   addAdultTitlesMenu(m_viewMenu);
 }
