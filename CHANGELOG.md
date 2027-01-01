@@ -51,6 +51,20 @@ Happy new year!
 - A half episode such as `S01E11.5` or `Episode 11.5` is no longer counted as episode 11.
 - A file or torrent name with a closing bracket that has no opening one, such as
   `[Group] Title] - 05`, no longer crashes Akyuu.
+- A song that is playing in a media player is no longer taken for an episode on Windows, when its name
+  is close to that of an anime.
+- Recent versions of Firefox are detected again on Windows, and so are Waterfox and Zen Browser in
+  private browsing.
+- An anime that was removed from the list is left out of the exported list, the statistics and the
+  profile right away. It stayed in them until the service had removed it too.
+- The Markdown export uses the title language of the settings.
+- Signing in to Kitsu works with only the e-mail address and the password, as after an import from
+  v1, and a new account no longer uses the token of the previous one.
+- An anime with a title of one character, such as K, shows in Discord, without that title. Discord
+  turned the whole activity down.
+- An anime that is made private while it plays is cleared from Discord.
+- A start or completion date of which only the year or the month is known is no longer shown as if it
+  was missing.
 
 ## 0.7.0
 
