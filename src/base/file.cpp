@@ -1,6 +1,7 @@
 /**
  * Akyuu
  * Copyright (C) 2010-2026, Eren Okka
+ * Copyright (C) 2026, cenky <cenkkgl@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,8 +21,11 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <algorithm>
 #include <array>
+
+using namespace Qt::Literals::StringLiterals;
 
 namespace base {
 
@@ -41,6 +45,18 @@ bool isExecutableFile(const QString& path) {
 QString readFile(const QString& name) {
   QFile file{name};
   return file.open(QFile::ReadOnly) ? file.readAll() : QString{};
+}
+
+QString toFileName(QString title) {
+  static const QRegularExpression invalid{uR"([/\\:*?"<>|])"_s};
+  title.replace(invalid, u"_"_s);
+  title = title.simplified().left(200);
+
+  // Windows drops a space or a period at the end (e.g. `Gintama.`), and the folder is then not
+  // found under its name
+  while (title.endsWith(u' ') || title.endsWith(u'.')) title.chop(1);
+
+  return title;
 }
 
 }  // namespace base

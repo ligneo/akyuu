@@ -24,7 +24,6 @@
 #include <QFileInfo>
 #include <QNetworkRequest>
 #include <QProcess>
-#include <QRegularExpression>
 #include <QRestReply>
 #include <QUrl>
 #include <algorithm>
@@ -34,6 +33,7 @@
 #include "akyuu/accounts.hpp"
 #include "akyuu/path.hpp"
 #include "akyuu/settings.hpp"
+#include "base/file.hpp"
 #include "base/log.hpp"
 #include "base/string.hpp"
 #include "media/anime_db.hpp"
@@ -173,14 +173,6 @@ QStringList clientArguments(const QString& command, const QString& target, const
   return {target};
 }
 
-// A feed title becomes a file name, so it cannot carry a separator or the characters a file
-// system refuses.
-QString sanitizedFileName(QString title) {
-  static const QRegularExpression invalid{uR"([/\\:*?"<>|])"_s};
-  title.replace(invalid, u"_"_s);
-  return title.trimmed().left(200);
-}
-
 // v1's download folder: the anime's own folder, or else the fallback location, optionally with a
 // subfolder named after the anime that then becomes the anime's folder.
 QString downloadFolder(const track::Episode& episode) {
@@ -201,7 +193,7 @@ QString downloadFolder(const track::Episode& episode) {
   const auto anime = anime::db.item(animeId);
   const auto title = anime ? QString::fromStdString(anime::preferredTitle(*anime))
                            : QString::fromStdString(episode.element(anitomy::ElementKind::Title));
-  const auto subfolder = sanitizedFileName(title);
+  const auto subfolder = base::toFileName(title);
   if (subfolder.isEmpty()) return folder;
 
   folder = QDir(folder).filePath(subfolder);
@@ -371,7 +363,7 @@ void Aggregator::download(const FeedItem& item) {
     return;
   }
 
-  const auto path = u"%1/%2.torrent"_s.arg(directory, sanitizedFileName(title));
+  const auto path = u"%1/%2.torrent"_s.arg(directory, base::toFileName(title));
 
   QNetworkRequest request{QUrl{link}};
   request.setHeaders(akyuu::NetworkAccessManager::commonHeaders());
