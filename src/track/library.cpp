@@ -114,21 +114,20 @@ void Library::scan(const int animeId) {
 }
 
 // v1's `ScanEpisodes()`: one anime, starting with the folder set for it, which may lie outside the
-// library folders. The library folders are searched only when that finds nothing, as in v1.
+// library folders. Those are searched as well, because a new episode can still be elsewhere.
 int Library::update(const int animeId) {
   QStringList folders;
   if (const auto settings = anime::db.settings(animeId); settings && !settings->folder.empty()) {
     folders.append(QString::fromStdString(settings->folder));
   }
-  const auto libraryFolders = akyuu::settings.libraryFolders();
-  const auto first = folders.size();
-  for (const auto& folder : libraryFolders) folders.append(QString::fromStdString(folder));
+  for (const auto& folder : akyuu::settings.libraryFolders()) {
+    folders.append(QString::fromStdString(folder));
+  }
 
   std::map<int, QString> episodes;
 
-  for (qsizetype i = 0; i < folders.size(); ++i) {
-    if (i == first && first > 0 && !episodes.empty()) break;
-    walk(folders.at(i), [animeId, &episodes](const int id, const int number, const QString& path) {
+  for (const auto& folder : folders) {
+    walk(folder, [animeId, &episodes](const int id, const int number, const QString& path) {
       if (id == animeId) episodes.try_emplace(number, path);
     });
   }
