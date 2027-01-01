@@ -33,10 +33,12 @@
 #include "akyuu/settings.hpp"
 #include "akyuu/version.hpp"
 #include "base/file.hpp"
+#include "base/log.hpp"
 #include "base/string.hpp"
 #include "compat/anime.hpp"
 #include "compat/list.hpp"
 #include "compat/settings.hpp"
+#include "media/anime_db_upgrade.hpp"
 #include "media/anime_utils.hpp"
 
 namespace {
@@ -231,6 +233,10 @@ void Database::upgradeTables() {
   if (!db_.record("anime_settings").contains("folder")) {
     QSqlQuery q{db_};
     q.exec("ALTER TABLE anime_settings ADD COLUMN folder TEXT NOT NULL DEFAULT ''");
+  }
+
+  if (!keyEntriesOnAnime(db_, sql("createAnimeList"))) {
+    qWarning() << "Could not upgrade the list entries in the database.";
   }
 
   // String lists used to be joined with ", ", which is also how they are split back here.

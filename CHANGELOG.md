@@ -4,6 +4,10 @@
 
 - There are - and + buttons for the watched episodes at the two ends of the progress bar, as in v1.
   They show on the anime under the pointer or the selected one, in the list and on the cards (#18).
+- The anime list is kept whole on this computer with a MyAnimeList account. Only one anime of it was,
+  and the others were gone at the next start without a connection (#19). Synchronize once after the
+  update to save the list again. With the other services the same could happen to an anime that was
+  added while offline.
 - Akyuu installs AppStream metadata, so software centers such as GNOME Software and Discover show
   its description, links and releases.
 - Ctrl and + on the numeric keypad adds an episode in the anime list, as in v1. It zoomed the page
