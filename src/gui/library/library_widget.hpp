@@ -1,6 +1,7 @@
 /**
  * Akyuu
  * Copyright (C) 2010-2026, Eren Okka
+ * Copyright (C) 2026, cenky <cenkkgl@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -38,6 +39,7 @@ public:
 private:
   bool eventFilter(QObject* watched, QEvent* event) override;
   void showContextMenu() const;
+  void refreshFolders();
 
   LibraryModel* m_model = nullptr;
   ComboBox* m_comboRoot = nullptr;

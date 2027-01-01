@@ -11,6 +11,9 @@
 - Importing from Taiga v1 with a MyAnimeList or Kitsu account reads the IDs of that service. An anime
   that v1 knew on more than one service could come in with the ID of another one, so that the wrong
   anime was in the list. A change that waited in the queue of v1 keeps the time it was made at.
+- The Library page follows the library folders when they are changed in the settings. It showed the
+  old ones until Akyuu was restarted.
+- The anime list and History are sorted again when the title language is changed.
 - Akyuu installs AppStream metadata, so software centers such as GNOME Software and Discover show
   its description, links and releases.
 - Ctrl and + on the numeric keypad adds an episode in the anime list, as in v1. It zoomed the page

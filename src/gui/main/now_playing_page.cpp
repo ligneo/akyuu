@@ -106,6 +106,7 @@ NowPlayingPage::NowPlayingPage(QWidget* parent)
   connect(track::media::detection(), &track::media::Detection::currentEpisodeChanged, this,
           &NowPlayingPage::refresh);
   connect(&anime::history, &anime::History::changed, this, &NowPlayingPage::refresh);
+  connect(&anime::db, &anime::Database::titleLanguageChanged, this, &NowPlayingPage::refresh);
   connect(&imageProvider, &ImageProvider::posterChanged, this, [this](const int id) {
     if (id == m_animeId) refresh();
   });

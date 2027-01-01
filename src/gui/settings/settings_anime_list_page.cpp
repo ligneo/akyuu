@@ -27,6 +27,7 @@
 
 #include "akyuu/settings.hpp"
 #include "media/anime.hpp"
+#include "media/anime_db.hpp"
 
 namespace gui {
 
@@ -122,7 +123,10 @@ void AnimeListPage::load() {
 void AnimeListPage::save() {
   const auto language =
       static_cast<anime::TitleLanguage>(m_comboTitleLanguage->currentData().toInt());
-  akyuu::settings.setTitleLanguage(language);
+  if (language != akyuu::settings.titleLanguage()) {
+    akyuu::settings.setTitleLanguage(language);
+    emit anime::db.titleLanguageChanged();
+  }
 
   akyuu::settings.setListDoubleClickAction(
       m_comboDoubleClick->currentData().toString().toStdString());

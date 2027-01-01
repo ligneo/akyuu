@@ -45,6 +45,7 @@ public:
   void scan();
   void scan(const int animeId);
   void applyWatchSettings();
+  void applyFolderSettings();
 
   bool hasScanned() const;
   std::vector<EpisodeRange> availableEpisodeRanges(const int animeId) const;
@@ -53,6 +54,7 @@ public:
   QString episodePath(const int animeId, const int number) const;
 
 signals:
+  void foldersChanged();
   void availabilityChanged();
   void scanCompleted(const int animeCount, const int episodeCount);
 

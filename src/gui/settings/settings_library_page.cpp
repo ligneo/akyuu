@@ -134,7 +134,7 @@ void LibraryPage::save() {
   akyuu::settings.setLibraryFolders(folders);
   akyuu::settings.setLibraryWatchFolders(m_checkWatch->isChecked());
 
-  track::library()->applyWatchSettings();
+  track::library()->applyFolderSettings();
 }
 
 void LibraryPage::addFolder() {

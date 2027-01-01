@@ -270,6 +270,7 @@ NowPlayingWidget::NowPlayingWidget(QWidget* parent) : QFrame(parent) {
     if (const auto item = anime::db.item(id)) m_anime = *item;
     refresh();
   });
+  connect(&anime::db, &anime::Database::titleLanguageChanged, this, &NowPlayingWidget::refresh);
   connect(&imageProvider, &ImageProvider::posterChanged, this, [this](const int id) {
     if (m_anime && m_anime->id == id) refresh();
   });

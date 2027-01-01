@@ -159,6 +159,11 @@ QString Library::episodePath(const int animeId, const int number) const {
 
 // v1 reacts to each file event; Qt only says which directory changed, so the whole library is
 // scanned again. A short delay keeps a burst of writes from starting several scans.
+void Library::applyFolderSettings() {
+  applyWatchSettings();
+  emit foldersChanged();
+}
+
 void Library::applyWatchSettings() {
   if (!watcher_) {
     watcher_ = new QFileSystemWatcher(this);

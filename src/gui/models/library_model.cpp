@@ -1,6 +1,7 @@
 /**
  * Akyuu
  * Copyright (C) 2010-2026, Eren Okka
+ * Copyright (C) 2026, cenky <cenkkgl@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -36,8 +37,8 @@ namespace gui {
 
 LibraryModel::LibraryModel(QObject* parent) : QFileSystemModel(parent) {}
 
-int LibraryModel::columnCount(const QModelIndex&) const {
-  return NUM_COLUMNS;
+int LibraryModel::columnCount(const QModelIndex& parent) const {
+  return parent.column() > 0 ? 0 : NUM_COLUMNS;
 }
 
 QVariant LibraryModel::data(const QModelIndex& index, int role) const {

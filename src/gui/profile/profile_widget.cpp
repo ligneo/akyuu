@@ -1201,6 +1201,7 @@ ProfileWidget::ProfileWidget(QWidget* parent) : PageWidget(parent) {
   };
   connect(&anime::history, &anime::History::changed, this, refreshIfVisible);
   connect(&anime::db, &anime::Database::entryUpdated, this, refreshIfVisible);
+  connect(&anime::db, &anime::Database::titleLanguageChanged, this, refreshIfVisible);
   connect(track::library(), &track::Library::availabilityChanged, this, refreshIfVisible);
   connect(track::library(), &track::Library::scanCompleted, this, refreshIfVisible);
 

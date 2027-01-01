@@ -1,6 +1,7 @@
 /**
  * Akyuu
  * Copyright (C) 2010-2026, Eren Okka
+ * Copyright (C) 2026, cenky <cenkkgl@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,12 +22,15 @@
 #include <QHeaderView>
 #include <QKeyEvent>
 #include <QLayout>
+#include <QSignalBlocker>
+#include <algorithm>
 
 #include "akyuu/settings.hpp"
 #include "gui/library/library_menu.hpp"
 #include "gui/main/main_window.hpp"
 #include "gui/models/library_model.hpp"
 #include "gui/utils/theme.hpp"
+#include "track/library.hpp"
 #include "ui_main_window.h"
 
 namespace gui {
@@ -36,12 +40,7 @@ LibraryWidget::LibraryWidget(QWidget* parent)
       m_model(new LibraryModel(parent)),
       m_comboRoot(new ComboBox(this)),
       m_view(new QTreeView(parent)) {
-  const auto libraryFolders = akyuu::settings.libraryFolders();
-  const auto rootPath =
-      !libraryFolders.empty() ? QString::fromStdString(libraryFolders.front()) : QString{};
-
   m_model->setReadOnly(false);
-  m_model->setRootPath(rootPath);
 
   auto filtersLayout = new QHBoxLayout();
   filtersLayout->setSpacing(4);
@@ -50,11 +49,6 @@ LibraryWidget::LibraryWidget(QWidget* parent)
   // Root
   {
     m_comboRoot->setPlaceholderText("Location");
-    m_comboRoot->setDisabled(rootPath.isEmpty());
-    for (const auto& folder : libraryFolders) {
-      m_comboRoot->addItem(QString::fromStdString(folder));
-    }
-    m_comboRoot->setCurrentText(rootPath);
     connect(m_comboRoot, &QComboBox::currentIndexChanged, this,
             [this](int index) { m_model->setRootPath(m_comboRoot->itemText(index)); });
     filtersLayout->addWidget(m_comboRoot);
@@ -77,7 +71,6 @@ LibraryWidget::LibraryWidget(QWidget* parent)
   m_view->setObjectName("libraryView");
   m_view->setFrameShape(QFrame::Shape::NoFrame);
   m_view->setModel(m_model);
-  m_view->setRootIndex(m_model->index(rootPath));
   m_view->setAlternatingRowColors(true);
   m_view->setAllColumnsShowFocus(true);
   m_view->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -114,6 +107,30 @@ LibraryWidget::LibraryWidget(QWidget* parent)
     if (!m_model->fileInfo(index).isFile()) return;  // let double-click expand/collapse folders
     LibraryMenu::openPath(m_model->filePath(index));
   });
+
+  refreshFolders();
+  connect(track::library(), &track::Library::foldersChanged, this, &LibraryWidget::refreshFolders);
+}
+
+// The folder that is shown is kept, unless it is no longer one of the library folders
+void LibraryWidget::refreshFolders() {
+  const auto current = m_comboRoot->currentText();
+
+  {
+    const QSignalBlocker blocker{m_comboRoot};
+    m_comboRoot->clear();
+    for (const auto& folder : akyuu::settings.libraryFolders()) {
+      m_comboRoot->addItem(QString::fromStdString(folder));
+    }
+    m_comboRoot->setDisabled(m_comboRoot->count() == 0);
+    if (m_comboRoot->count() > 0) {
+      m_comboRoot->setCurrentIndex(std::max(m_comboRoot->findText(current), 0));
+    }
+  }
+
+  const auto rootPath = m_comboRoot->currentText();
+  m_model->setRootPath(rootPath);
+  m_view->setRootIndex(m_model->index(rootPath));
 }
 
 bool LibraryWidget::eventFilter(QObject* watched, QEvent* event) {

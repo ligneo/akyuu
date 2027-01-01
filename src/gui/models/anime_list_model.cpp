@@ -203,6 +203,9 @@ AnimeListModel::AnimeListModel(QObject* parent) : QAbstractListModel(parent) {
   connect(&anime::db, &anime::Database::itemDeleted, this, &AnimeListModel::deleteRow);
   connect(&anime::db, &anime::Database::entryUpdated, this, &AnimeListModel::refreshRow);
   connect(&anime::db, &anime::Database::entryDeleted, this, &AnimeListModel::refreshRow);
+  connect(&anime::db, &anime::Database::titleLanguageChanged, this, [this]() {
+    if (!m_ids.isEmpty()) emit dataChanged(index(0, 0), index(m_ids.size() - 1, NUM_COLUMNS - 1));
+  });
 }
 
 void AnimeListModel::refreshRow(int id) {
@@ -234,12 +237,12 @@ void AnimeListModel::addIds(const QList<int>& ids) {
   endInsertRows();
 }
 
-int AnimeListModel::rowCount(const QModelIndex&) const {
-  return m_ids.size();
+int AnimeListModel::rowCount(const QModelIndex& parent) const {
+  return parent.isValid() ? 0 : m_ids.size();
 }
 
-int AnimeListModel::columnCount(const QModelIndex&) const {
-  return NUM_COLUMNS;
+int AnimeListModel::columnCount(const QModelIndex& parent) const {
+  return parent.isValid() ? 0 : NUM_COLUMNS;
 }
 
 QVariant AnimeListModel::data(const QModelIndex& index, int role) const {
