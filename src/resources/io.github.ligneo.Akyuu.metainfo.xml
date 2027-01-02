@@ -51,6 +51,9 @@
   </content_rating>
 
   <releases>
+    <release version="0.8.0" date="2027-01-02">
+      <url type="details">https://github.com/ligneo/akyuu/releases/tag/v0.8.0</url>
+    </release>
     <release version="0.7.0" date="2026-12-21">
       <url type="details">https://github.com/ligneo/akyuu/releases/tag/v0.7.0</url>
     </release>
