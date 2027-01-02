@@ -46,7 +46,7 @@ Happy new year!
   `S06E32 [Episode 83]` for episodes 32 to 83. The title keeps its number in `Memories Off 3.5 - 04`.
 - Anime whose titles are nearly the same are told apart by the year and the punctuation, as in v1.
   `Hunter x Hunter (2011) - 05` was counted for the series of 1999, `K-ON! - 05` for the second
-  season, and `One Piece - 1100` for the remake that has not started yet. When nothing tells two of
+  season, and `One Piece - 05` for the remake that has not started yet. When nothing tells two of
   them apart, neither is taken, and the right one can be chosen by hand.
 - Episodes that are numbered on from the first season are counted for the sequel when the episode
   count of the first one is not known as well.
